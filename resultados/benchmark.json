@@ -1,0 +1,86 @@
+{
+  "measuredAt": "2026-12-10T20:09:11.896Z",
+  "nodeVersion": "v24.22.3",
+  "platform": "linux",
+  "arch": "x64",
+  "method": "IDs insertados en orden creciente; 5000 consultas deterministas por tamaño sobre IDs entre 1 y 2n. Un lote de calentamiento y mediana de siete lotes. Incluye instrumentación del recorrido; excluye GUI, persistencia y construcción.",
+  "interpretation": "Los tiempos dependen del equipo y del runtime. Altura y comparaciones apoyan la explicación; las mediciones no demuestran por sí solas O(log n).",
+  "samples": [
+    {
+      "tasks": 128,
+      "height": 8,
+      "queries": 5000,
+      "hits": 2496,
+      "meanComparisons": 7.0374,
+      "maxComparisons": 8,
+      "medianBatchMs": 0.4549729999999954,
+      "meanMicrosecondsFromMedianBatch": 0.09099459999999908,
+      "batchesMs": [
+        0.5480359999999962,
+        0.43866599999998357,
+        0.4549729999999954,
+        0.4430420000000197,
+        0.36714399999999614,
+        0.5282880000000034,
+        0.47902799999999957
+      ]
+    },
+    {
+      "tasks": 1024,
+      "height": 11,
+      "queries": 5000,
+      "hits": 2517,
+      "meanComparisons": 9.9896,
+      "maxComparisons": 11,
+      "medianBatchMs": 0.6627259999999922,
+      "meanMicrosecondsFromMedianBatch": 0.13254519999999842,
+      "batchesMs": [
+        0.5463539999999796,
+        0.8377979999999923,
+        0.7401010000000099,
+        0.5079670000000078,
+        0.7138209999999958,
+        0.6627259999999922,
+        0.4992849999999862
+      ]
+    },
+    {
+      "tasks": 8192,
+      "height": 14,
+      "queries": 5000,
+      "hits": 2567,
+      "meanComparisons": 12.9662,
+      "maxComparisons": 14,
+      "medianBatchMs": 1.082558000000006,
+      "meanMicrosecondsFromMedianBatch": 0.2165116000000012,
+      "batchesMs": [
+        0.8565169999999966,
+        6.169690000000003,
+        4.532319000000001,
+        1.082558000000006,
+        1.284091999999987,
+        1.0643929999999955,
+        0.7013639999999839
+      ]
+    },
+    {
+      "tasks": 32768,
+      "height": 16,
+      "queries": 5000,
+      "hits": 2487,
+      "meanComparisons": 15.0036,
+      "maxComparisons": 16,
+      "medianBatchMs": 5.7023670000000095,
+      "meanMicrosecondsFromMedianBatch": 1.1404734000000019,
+      "batchesMs": [
+        6.515573999999987,
+        5.767792999999983,
+        0.9925000000000068,
+        0.8720030000000065,
+        4.6983630000000005,
+        6.608689999999996,
+        5.7023670000000095
+      ]
+    }
+  ]
+}

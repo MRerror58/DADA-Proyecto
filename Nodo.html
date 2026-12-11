@@ -1,0 +1,3149 @@
+<!-- Archivo portátil generado a partir de src/. Editar las fuentes y ejecutar npm run portable. -->
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="Nodo organiza tareas por prioridad y muestra el montículo y el árbol AVL que las administran.">
+  <title>Nodo · Tus tareas, en orden</title>
+  <style>
+:root {
+  color-scheme:dark;
+  --bg:#0d141c;
+  --surface:#17222f;
+  --surface-deep:#101a25;
+  --surface-hover:#1d2d3d;
+  --border:#304153;
+  --text:#f0f5fa;
+  --muted:#adbccc;
+  --faint:#8599ad;
+  --mint:#95e9c4;
+  --mint-strong:#65cfa2;
+  --mint-bg:#1d3c32;
+  --amber:#ffd29a;
+  --amber-bg:#49382a;
+  --blue:#b5d4ff;
+  --blue-bg:#263d58;
+  --red:#ffb0b6;
+  --red-bg:#422d36;
+  --radius:17px;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-synthesis:none;
+  font-size:16px;
+  line-height:1.5
+}
+
+* {
+  box-sizing:border-box
+}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  min-width:320px
+}
+
+button,input,textarea,select {
+  font:inherit
+}
+
+button,a,input,textarea,select,summary {
+  -webkit-tap-highlight-color:transparent
+}
+
+button {
+  cursor:pointer
+}
+
+button:disabled {
+  cursor:not-allowed;
+  opacity:.44
+}
+
+button,input,select,textarea {
+  border-radius:10px
+}
+
+button {
+  transition:background .16s,border-color .16s,transform .16s
+}
+
+button:active:not(:disabled) {
+  transform:translateY(1px)
+}
+
+a {
+  color:inherit
+}
+
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,[tabindex="0"]:focus-visible {
+  outline:3px solid var(--mint);
+  outline-offset:4px
+}
+
+input,textarea,select {
+  width:100%;
+  background:var(--surface-deep);
+  color:var(--text);
+  border:1px solid var(--border);
+  padding:12px 14px;
+  min-height:46px
+}
+
+input::placeholder,textarea::placeholder {
+  color:#879caf;
+  opacity:1
+}
+
+textarea {
+  resize:vertical;
+  min-height:106px
+}
+
+input:focus,textarea:focus,select:focus {
+  border-color:var(--mint-strong)
+}
+
+input[type=number] {
+  appearance:textfield
+}
+
+input[type=number]::-webkit-inner-spin-button {
+  appearance:none
+}
+
+input[type=date] {
+  min-width:0;
+  display:block
+}
+
+select {
+  appearance:none;
+  padding-right:40px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='m2 2 5 5 5-5' fill='none' stroke='%23adbccc' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 14px center
+}
+
+h1,h2,h3,p {
+  margin:0
+}
+
+h1 {
+  font-size:1.65rem;
+  line-height:1.22;
+  letter-spacing:-.035em
+}
+
+h2 {
+  font-size:1.35rem;
+  line-height:1.3;
+  letter-spacing:-.025em
+}
+
+h3 {
+  font-size:1.05rem;
+  line-height:1.35
+}
+
+p {
+  color:var(--muted)
+}
+
+[hidden] {
+  display:none!important
+}
+
+.visually-hidden {
+  position:absolute!important;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  border:0
+}
+
+.skip-link {
+  position:fixed;
+  top:-80px;
+  left:12px;
+  z-index:99;
+  padding:12px 18px;
+  background:var(--mint);
+  color:#10231c;
+  font-weight:700;
+  border-radius:8px
+}
+
+.skip-link:focus {
+  top:12px
+}
+
+.app-shell {
+  max-width:1512px;
+  margin:0 auto;
+  padding:0 38px
+}
+
+.app-header {
+  display:flex;
+  align-items:center;
+  gap:32px;
+  min-height:112px;
+  border-bottom:1px solid var(--border)
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  text-decoration:none;
+  flex:1
+}
+
+.brand-symbol {
+  width:46px;
+  height:46px;
+  display:grid;
+  place-items:center;
+  flex:none;
+  background:var(--mint);
+  border-radius:14px
+}
+
+.brand-symbol svg {
+  width:33px;
+  height:33px;
+  stroke:#10261c;
+  stroke-width:2;
+  fill:#10261c
+}
+
+.brand-word {
+  font-size:2rem;
+  font-weight:730;
+  line-height:1;
+  letter-spacing:-.065em
+}
+
+.brand-caption {
+  display:block;
+  font-size:.82rem;
+  font-weight:450;
+  letter-spacing:.01em;
+  color:var(--muted);
+  margin-top:7px
+}
+
+.tabs {
+  display:flex;
+  gap:7px;
+  padding:5px;
+  background:var(--surface-deep);
+  border:1px solid #263546;
+  border-radius:13px
+}
+
+.tab {
+  padding:10px 24px;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  color:var(--muted);
+  font-weight:650;
+  min-height:45px
+}
+
+.tab:hover {
+  background:var(--surface-hover);
+  color:var(--text)
+}
+
+.tab.is-active {
+  background:var(--mint-bg);
+  color:var(--mint)
+}
+
+.header-actions {
+  flex:1;
+  display:flex;
+  justify-content:flex-end
+}
+
+.button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:46px;
+  padding:11px 18px;
+  border:1px solid transparent;
+  font-size:.92rem;
+  line-height:1.4;
+  font-weight:650;
+  text-align:center;
+  white-space:nowrap
+}
+
+.button-primary {
+  background:var(--mint);
+  border-color:var(--mint);
+  color:#10261d
+}
+
+.button-primary:hover:not(:disabled) {
+  background:#b1f5d6;
+  border-color:#b1f5d6
+}
+
+.button-secondary {
+  background:var(--surface);
+  border-color:var(--border);
+  color:var(--text)
+}
+
+.button-secondary:hover:not(:disabled) {
+  background:var(--surface-hover);
+  border-color:#5b758c
+}
+
+.button-quiet {
+  background:transparent;
+  color:var(--muted);
+  border-color:transparent
+}
+
+.button-quiet:hover:not(:disabled) {
+  color:var(--text);
+  background:var(--surface-hover)
+}
+
+.button-full {
+  width:100%
+}
+
+.eyebrow {
+  display:block;
+  font-size:.74rem;
+  line-height:1.5;
+  font-weight:750;
+  letter-spacing:.12em;
+  color:var(--mint)
+}
+
+.example-toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  margin:29px 0
+}
+
+.example-copy p {
+  margin-top:5px;
+  color:var(--muted);
+  font-size:.95rem
+}
+
+.example-controls {
+  display:flex;
+  align-items:center;
+  gap:10px
+}
+
+.example-controls select {
+  width:202px;
+  font-size:.9rem
+}
+
+.status-message,.storage-warning {
+  padding:13px 17px;
+  border-radius:10px;
+  margin-bottom:20px;
+  font-size:.92rem;
+  border:1px solid #3b6b55;
+  background:var(--mint-bg);
+  color:#d2f7e6;
+  overflow-wrap:anywhere
+}
+
+.status-message[data-kind=error],.storage-warning {
+  border-color:#735247;
+  background:#3b2c28;
+  color:#ffdfc1
+}
+
+.status-message[data-kind=info] {
+  border-color:#3c5a76;
+  background:#213348;
+  color:#d5e7fd
+}
+
+.workspace-grid {
+  display:grid;
+  grid-template-columns:328px minmax(0,1fr);
+  gap:26px;
+  align-items:start
+}
+
+.card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius)
+}
+
+.editor-card {
+  padding:25px
+}
+
+.card-heading {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:28px
+}
+
+.card-heading h1 {
+  font-size:1.36rem
+}
+
+.card-heading p {
+  font-size:.875rem;
+  margin-top:5px
+}
+
+.section-mark {
+  font-size:1.5rem;
+  color:var(--mint);
+  width:38px;
+  height:38px;
+  border-radius:12px;
+  background:var(--mint-bg);
+  display:grid;
+  place-items:center;
+  flex:none
+}
+
+.field {
+  margin-bottom:21px
+}
+
+.field label,.priority-field legend {
+  display:block;
+  font-size:.9rem;
+  font-weight:640;
+  margin-bottom:9px;
+  color:#c9d5e1
+}
+
+.field label span {
+  color:var(--mint)
+}
+
+.priority-field {
+  padding:0;
+  margin:0 0 22px;
+  border:0;
+  min-width:0
+}
+
+.priority-options {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:7px
+}
+
+.priority-choice {
+  display:block;
+  position:relative;
+  cursor:pointer
+}
+
+.priority-choice input {
+  position:absolute;
+  opacity:0;
+  width:1px;
+  height:1px;
+  min-height:0;
+  inset:0
+}
+
+.priority-choice span {
+  display:block;
+  text-align:center;
+  padding:11px 4px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  color:var(--muted);
+  font-size:.9rem;
+  font-weight:650;
+  background:var(--surface-deep)
+}
+
+.priority-choice input:focus-visible+span {
+  outline:3px solid var(--mint);
+  outline-offset:3px
+}
+
+.priority-choice input:checked+span {
+  border-color:#a8bad0;
+  background:#2b3d4e;
+  color:var(--text)
+}
+
+.priority-high input:checked+span {
+  color:var(--amber);
+  background:var(--amber-bg);
+  border-color:#bb8a53
+}
+
+.priority-medium input:checked+span {
+  color:var(--blue);
+  background:var(--blue-bg);
+  border-color:#7097c6
+}
+
+.priority-low input:checked+span {
+  color:var(--mint);
+  background:var(--mint-bg);
+  border-color:#5b9b80
+}
+
+.field-error {
+  font-size:.9rem;
+  color:var(--red);
+  margin:-3px 0 16px
+}
+
+.form-footnote {
+  font-size:.78rem;
+  margin-top:15px;
+  line-height:1.6;
+  color:var(--muted)
+}
+
+#cancel-edit {
+  margin-top:9px
+}
+
+.tasks-content {
+  min-width:0
+}
+
+.next-card {
+  background:linear-gradient(110deg,#1e4036,#18312e);
+  border:1px solid #3c6955;
+  border-radius:var(--radius);
+  padding:27px 28px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:26px;
+  min-height:156px
+}
+
+.next-copy {
+  min-width:0
+}
+
+.next-copy h2 {
+  font-size:1.6rem;
+  line-height:1.28;
+  letter-spacing:-.035em;
+  margin:10px 0 15px;
+  overflow-wrap:anywhere
+}
+
+.next-meta {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:9px 12px;
+  color:#bdd3c9;
+  font-size:.85rem
+}
+
+.next-meta .meta-divider {
+  color:#71938c
+}
+
+.next-card>.button {
+  flex-shrink:0
+}
+
+.badge {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:60px;
+  padding:4px 11px;
+  border-radius:7px;
+  font-size:.8rem;
+  font-weight:680;
+  white-space:nowrap
+}
+
+.badge-high {
+  color:var(--amber);
+  background:var(--amber-bg)
+}
+
+.badge-medium {
+  color:var(--blue);
+  background:var(--blue-bg)
+}
+
+.badge-low {
+  color:#c6d6e3;
+  background:#2b3a49
+}
+
+.list-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  margin:27px 0 17px
+}
+
+.list-heading h2 {
+  display:flex;
+  align-items:center;
+  gap:10px
+}
+
+.list-heading p {
+  font-size:.82rem;
+  margin-top:5px
+}
+
+.count-badge {
+  font-size:.85rem;
+  padding:3px 9px;
+  background:#273b49;
+  color:var(--mint);
+  border-radius:7px;
+  letter-spacing:0;
+  min-width:29px;
+  text-align:center
+}
+
+.search-form {
+  display:flex;
+  gap:9px;
+  max-width:320px
+}
+
+.search-form input {
+  width:174px;
+  font-size:.9rem;
+  background:var(--surface)
+}
+
+.search-form>.button {
+  flex:none
+}
+
+.search-result {
+  display:flex;
+  justify-content:space-between;
+  align-items:start;
+  gap:20px;
+  padding:18px 20px;
+  margin-bottom:16px;
+  background:#1c3239;
+  border:1px solid #42767a;
+  border-radius:12px
+}
+
+.search-result h3 {
+  font-size:1rem;
+  margin-bottom:6px
+}
+
+.search-result p {
+  font-size:.9rem;
+  overflow-wrap:anywhere
+}
+
+.search-result .search-task-description {
+  font-size:1rem;
+  color:var(--text);
+  margin-bottom:9px
+}
+
+.result-meta {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:.86rem;
+  color:var(--muted)
+}
+
+.result-actions {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:14px
+}
+
+.result-actions .button {
+  font-size:.83rem;
+  min-height:41px;
+  padding:8px 12px
+}
+
+.search-result>.button {
+  font-size:.8rem;
+  min-height:40px;
+  padding:8px
+}
+
+.task-list {
+  overflow:hidden
+}
+
+.table-wrap {
+  overflow-x:auto
+}
+
+table {
+  border-collapse:collapse;
+  width:100%;
+  font-size:.88rem
+}
+
+th {
+  text-align:left;
+  font-size:.69rem;
+  text-transform:uppercase;
+  letter-spacing:.065em;
+  color:var(--muted);
+  font-weight:650;
+  padding:18px 17px;
+  white-space:nowrap;
+  border-bottom:1px solid var(--border)
+}
+
+th:first-child,td:first-child {
+  padding-left:23px
+}
+
+td {
+  padding:17px;
+  border-bottom:1px solid #28394a;
+  vertical-align:middle
+}
+
+tbody tr:last-child td {
+  border-bottom:0
+}
+
+tbody tr {
+  transition:background .15s
+}
+
+tbody tr:hover {
+  background:#1d2c3c
+}
+
+tbody tr.is-found {
+  background:#253d39;
+  box-shadow:inset 3px 0 var(--mint)
+}
+
+.task-id {
+  font-variant-numeric:tabular-nums;
+  font-weight:640;
+  color:#b6c8d9;
+  max-width:125px;
+  overflow-wrap:anywhere
+}
+
+.task-description {
+  min-width:175px;
+  overflow-wrap:anywhere;
+  max-width:370px
+}
+
+.task-description strong {
+  display:block;
+  font-weight:520;
+  line-height:1.5
+}
+
+.task-category {
+  font-size:.75rem;
+  color:var(--faint);
+  margin-top:3px;
+  display:block
+}
+
+.task-due {
+  white-space:nowrap;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums
+}
+
+.row-actions {
+  display:flex;
+  gap:3px;
+  white-space:nowrap
+}
+
+.row-action {
+  font-size:.8rem;
+  font-weight:650;
+  min-height:42px;
+  padding:9px 8px;
+  background:transparent;
+  color:var(--mint);
+  border:0;
+  border-radius:7px
+}
+
+.row-action:hover {
+  background:#2b433d;
+  color:#c4ffe6
+}
+
+.list-footer {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:15px 23px;
+  border-top:1px solid var(--border);
+  color:var(--faint);
+  font-size:.75rem;
+  line-height:1.5
+}
+
+.list-footer span:first-child {
+  white-space:nowrap
+}
+
+.empty-state {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:310px;
+  padding:34px 28px;
+  text-align:center
+}
+
+.empty-icon {
+  width:76px;
+  height:76px;
+  stroke:#8ea8ba;
+  stroke-width:1.7;
+  fill:var(--surface-deep);
+  margin-bottom:20px
+}
+
+.empty-icon circle {
+  fill:var(--mint-bg);
+  stroke:var(--mint)
+}
+
+.empty-icon path:last-child {
+  stroke:var(--mint)
+}
+
+.empty-state h3 {
+  font-size:1.15rem
+}
+
+.empty-state p {
+  max-width:340px;
+  font-size:.9rem;
+  margin:8px 0 20px
+}
+
+.empty-state>.button {
+  font-size:.88rem
+}
+
+.app-footer {
+  display:flex;
+  justify-content:space-between;
+  gap:20px;
+  color:var(--faint);
+  font-size:.75rem;
+  padding:31px 0 25px;
+  margin-top:10px
+}
+
+.structures-intro {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:28px;
+  margin:6px 0 24px
+}
+
+.structures-intro h1 {
+  margin:8px 0 10px;
+  font-size:1.85rem
+}
+
+.structures-intro p {
+  font-size:.96rem
+}
+
+.sync-badge {
+  font-size:.82rem;
+  font-weight:640;
+  border-radius:9px;
+  color:var(--mint);
+  background:var(--mint-bg);
+  padding:10px 15px;
+  white-space:nowrap
+}
+
+.sync-badge[data-valid=false] {
+  background:var(--red-bg);
+  color:var(--red)
+}
+
+.structure-controls {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:24px;
+  margin-bottom:20px
+}
+
+.structure-controls>p {
+  font-size:.85rem;
+  max-width:620px
+}
+
+.structure-controls .search-form {
+  max-width:360px
+}
+
+.structure-controls .search-form input {
+  width:178px
+}
+
+.route-summary {
+  font-size:.9rem;
+  padding:12px 17px;
+  border:1px solid #426373;
+  background:#1c303d;
+  border-radius:10px;
+  margin-bottom:20px;
+  color:#cee6f0;
+  overflow-wrap:anywhere
+}
+
+.structure-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px
+}
+
+.structure-card {
+  padding:25px;
+  min-width:0;
+  overflow:hidden
+}
+
+.structure-card>header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px
+}
+
+.mini-label {
+  display:block;
+  font-size:.69rem;
+  font-weight:700;
+  letter-spacing:.1em;
+  color:var(--faint);
+  margin-bottom:7px
+}
+
+.structure-card h2 {
+  font-size:1.3rem
+}
+
+.complexity-badge {
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  color:#c5d8e5;
+  font-size:.75rem;
+  white-space:nowrap;
+  padding:6px 9px;
+  border-radius:7px;
+  background:var(--surface-deep);
+  border:1px solid var(--border)
+}
+
+.structure-explanation {
+  font-size:.82rem;
+  margin-top:15px
+}
+
+.graph-scroll {
+  width:100%;
+  min-height:210px;
+  overflow:auto;
+  margin-top:20px;
+  scrollbar-color:#4f6b7f #13202d
+}
+
+.tree-svg {
+  display:block;
+  margin:0 auto;
+  max-width:none;
+  overflow:visible
+}
+
+.graph-edge {
+  stroke:#4e667c;
+  stroke-width:1.7
+}
+
+.graph-edge.is-visited {
+  stroke:var(--mint);
+  stroke-width:2.6
+}
+
+.node-shape {
+  fill:var(--surface-deep);
+  stroke:#58738a;
+  stroke-width:1.8
+}
+
+.tree-node.is-root .node-shape {
+  fill:var(--mint-bg);
+  stroke:var(--mint)
+}
+
+.tree-node.is-visited .node-shape {
+  stroke:var(--mint);
+  stroke-width:3
+}
+
+.tree-node.is-found .node-shape {
+  fill:var(--amber-bg);
+  stroke:var(--amber);
+  stroke-width:3
+}
+
+.node-id {
+  fill:var(--text);
+  font-size:15px;
+  font-weight:650;
+  text-anchor:middle;
+  dominant-baseline:middle;
+  font-variant-numeric:tabular-nums
+}
+
+.tree-node.is-root .node-id {
+  fill:var(--mint)
+}
+
+.tree-node.is-found .node-id {
+  fill:var(--amber)
+}
+
+.node-detail {
+  fill:#b5c7d7;
+  font-size:12px;
+  text-anchor:middle
+}
+
+.tree-empty {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:230px;
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+  font-size:.9rem;
+  background:radial-gradient(ellipse at center,#203243 0,transparent 70%);
+  border-radius:12px
+}
+
+.graph-caption {
+  font-size:.75rem;
+  min-height:23px;
+  margin-top:4px;
+  color:var(--faint)
+}
+
+.array-section {
+  margin-top:19px;
+  border-top:1px solid var(--border);
+  padding-top:18px
+}
+
+.array-section h3 {
+  font-size:.82rem;
+  color:#c4d3df;
+  font-weight:620
+}
+
+.heap-array {
+  display:flex;
+  gap:5px;
+  overflow-x:auto;
+  align-items:start;
+  padding:13px 0 7px;
+  min-height:68px;
+  scrollbar-color:#4f6b7f #13202d
+}
+
+.array-cell {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  align-items:center;
+  min-width:44px;
+  flex-shrink:0
+}
+
+.array-index {
+  font-size:.69rem;
+  color:var(--faint)
+}
+
+.array-value {
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:.78rem;
+  padding:6px 9px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  background:var(--surface-deep);
+  white-space:nowrap
+}
+
+.array-cell:first-child .array-value {
+  background:var(--mint-bg);
+  color:var(--mint);
+  border-color:#527f6d
+}
+
+.array-section>p:not(.inorder-list) {
+  font-size:.75rem;
+  color:var(--faint);
+  margin-top:7px;
+  line-height:1.6
+}
+
+.inorder-list {
+  padding-top:15px;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:.85rem;
+  color:#d1e0ed;
+  line-height:1.7;
+  overflow-wrap:anywhere
+}
+
+.graph-legend {
+  display:flex;
+  align-items:flex-start;
+  gap:7px
+}
+
+.legend-ring {
+  width:11px;
+  height:11px;
+  border:2px solid var(--mint);
+  border-radius:50%;
+  margin-top:4px;
+  flex:none
+}
+
+.operation-card {
+  margin-top:24px;
+  padding:24px 26px;
+  display:grid;
+  grid-template-columns:1fr 1.25fr;
+  gap:26px
+}
+
+.operation-title h2 {
+  font-size:1.08rem;
+  overflow-wrap:anywhere
+}
+
+.operation-title>p {
+  font-size:.78rem;
+  line-height:1.6;
+  margin-top:8px;
+  max-width:420px
+}
+
+.operation-metrics {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:17px;
+  margin:0;
+  align-items:center
+}
+
+.operation-metrics>div {
+  padding-left:15px;
+  border-left:1px solid var(--border)
+}
+
+.operation-metrics dt {
+  font-size:.73rem;
+  color:var(--muted);
+  line-height:1.5;
+  min-height:34px
+}
+
+.operation-metrics dd {
+  margin:4px 0 0;
+  font-size:1.65rem;
+  line-height:1.1;
+  font-weight:650;
+  font-variant-numeric:tabular-nums;
+  color:var(--mint)
+}
+
+.explanation-details {
+  margin-top:20px;
+  color:var(--muted);
+  font-size:.88rem;
+  border-bottom:1px solid var(--border);
+  padding:0 3px 17px
+}
+
+.explanation-details summary {
+  cursor:pointer;
+  padding:7px 0;
+  color:#cfdfeb;
+  font-weight:580
+}
+
+.explanation-details>div {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:25px;
+  padding:12px 0 8px
+}
+
+.explanation-details p {
+  font-size:.85rem;
+  line-height:1.7
+}
+
+dialog {
+  max-width:480px;
+  width:calc(100vw - 32px);
+  padding:30px;
+  border:1px solid #4b6576;
+  border-radius:18px;
+  background:var(--surface);
+  color:var(--text);
+  box-shadow:0 25px 100px #0008
+}
+
+dialog::backdrop {
+  background:#050a12bb;
+  backdrop-filter:blur(3px)
+}
+
+dialog h2 {
+  margin:9px 0 13px;
+  font-size:1.5rem
+}
+
+dialog p {
+  font-size:.96rem;
+  line-height:1.7
+}
+
+.dialog-actions {
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:25px
+}
+
+@media(min-width:1450px) {
+  .workspace-grid {
+    grid-template-columns:348px minmax(0,1fr)
+  }
+
+  .editor-card {
+    padding:28px
+  }
+
+  .task-description {
+    min-width:230px
+  }
+
+  td,th {
+    padding-left:20px;
+    padding-right:20px
+  }
+
+  .next-copy h2 {
+    font-size:1.75rem
+  }
+
+}
+
+@media(max-width:1180px) {
+  .app-shell {
+    padding:0 26px
+  }
+
+  .app-header {
+    gap:20px
+  }
+
+  .workspace-grid {
+    grid-template-columns:290px minmax(0,1fr);
+    gap:20px
+  }
+
+  .editor-card {
+    padding:21px
+  }
+
+  .next-card {
+    padding:24px;
+    flex-wrap:wrap;
+    gap:19px
+  }
+
+  .next-card>.button {
+    min-height:43px
+  }
+
+  .list-heading {
+    align-items:flex-start;
+    flex-wrap:wrap
+  }
+
+  .list-heading>.search-form {
+    max-width:100%;
+    margin-left:auto
+  }
+
+  .structure-card {
+    padding:20px
+  }
+
+  .structure-card>header {
+    flex-wrap:wrap;
+    gap:10px
+  }
+
+  .operation-card {
+    grid-template-columns:1fr
+  }
+
+  .operation-metrics {
+    gap:15px
+  }
+
+  .operation-metrics dt {
+    min-height:0
+  }
+
+  .operation-metrics>div:first-child {
+    padding-left:0;
+    border:0
+  }
+
+  .next-copy h2 {
+    font-size:1.4rem
+  }
+
+  td,th {
+    padding:15px 12px
+  }
+
+  .task-description {
+    min-width:150px
+  }
+
+  .task-id {
+    max-width:90px
+  }
+
+  .row-actions {
+    flex-direction:column;
+    gap:0
+  }
+
+  .row-action {
+    min-height:34px;
+    padding:7px
+  }
+
+}
+
+@media(max-width:900px) {
+  .app-header {
+    flex-wrap:wrap;
+    min-height:100px;
+    padding:23px 0;
+    gap:20px
+  }
+
+  .brand {
+    flex:1
+  }
+
+  .header-actions {
+    flex:0 0 auto
+  }
+
+  .tabs {
+    order:3;
+    flex-basis:100%
+  }
+
+  .tab {
+    flex:1
+  }
+
+  .workspace-grid {
+    grid-template-columns:260px minmax(0,1fr);
+    gap:18px
+  }
+
+  .editor-card {
+    padding:20px 17px
+  }
+
+  .card-heading {
+    gap:9px
+  }
+
+  .card-heading h1 {
+    font-size:1.2rem
+  }
+
+  .section-mark {
+    width:32px;
+    height:32px
+  }
+
+  .structure-grid {
+    grid-template-columns:1fr
+  }
+
+  .structures-intro {
+    align-items:start
+  }
+
+  .structures-intro h1 {
+    font-size:1.6rem
+  }
+
+  .sync-badge {
+    font-size:.75rem
+  }
+
+  .structure-controls {
+    flex-wrap:wrap;
+    gap:15px
+  }
+
+  .structure-controls .search-form {
+    margin-left:auto
+  }
+
+  .graph-scroll {
+    max-height:550px
+  }
+
+  .operation-card {
+    padding:23px
+  }
+
+  .explanation-details>div {
+    grid-template-columns:1fr;
+    gap:13px
+  }
+
+  .list-footer {
+    padding:14px 17px;
+    flex-wrap:wrap;
+    gap:4px
+  }
+
+  .app-footer {
+    font-size:.72rem
+  }
+
+}
+
+@media(max-width:720px) {
+  .app-shell {
+    padding:0 18px
+  }
+
+  .app-header {
+    padding:20px 0 18px;
+    gap:18px
+  }
+
+  .brand-symbol {
+    width:42px;
+    height:42px
+  }
+
+  .brand-word {
+    font-size:1.85rem
+  }
+
+  .brand-caption {
+    font-size:.75rem
+  }
+
+  .header-actions .button {
+    font-size:.8rem;
+    padding:9px 7px
+  }
+
+  .example-toolbar {
+    margin:23px 0;
+    align-items:stretch;
+    gap:16px;
+    flex-direction:column
+  }
+
+  .example-copy p {
+    font-size:.88rem
+  }
+
+  .example-controls select {
+    flex:1;
+    min-width:0;
+    width:auto
+  }
+
+  .example-controls .button {
+    font-size:.85rem
+  }
+
+  .workspace-grid {
+    display:flex;
+    flex-direction:column;
+    gap:24px
+  }
+
+  .editor-card,.tasks-content {
+    width:100%
+  }
+
+  .editor-card {
+    padding:23px
+  }
+
+  .card-heading {
+    margin-bottom:22px
+  }
+
+  .card-heading h1 {
+    font-size:1.35rem
+  }
+
+  .section-mark {
+    width:37px;
+    height:37px
+  }
+
+  .field {
+    margin-bottom:19px
+  }
+
+  .next-card {
+    padding:23px;
+    gap:20px
+  }
+
+  .next-copy h2 {
+    font-size:1.5rem
+  }
+
+  .next-card>.button {
+    width:100%
+  }
+
+  .next-meta {
+    font-size:.82rem
+  }
+
+  .list-heading {
+    gap:15px;
+    margin-top:26px
+  }
+
+  .list-heading>.search-form {
+    width:100%
+  }
+
+  .search-form input {
+    flex:1;
+    min-width:0;
+    width:auto
+  }
+
+  .search-form>.button {
+    padding-left:21px;
+    padding-right:21px
+  }
+
+  .task-list {
+    border-radius:13px
+  }
+
+  table,tbody,tr,td {
+    display:block;
+    width:100%
+  }
+
+  thead {
+    position:absolute!important;
+    width:1px;
+    height:1px;
+    margin:-1px;
+    overflow:hidden;
+    clip:rect(0,0,0,0);
+    white-space:nowrap
+  }
+
+  .task-list tbody tr {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    padding:18px 19px;
+    border-bottom:1px solid var(--border);
+    gap:11px 12px
+  }
+
+  .task-list tbody tr:last-child {
+    border-bottom:0
+  }
+
+  td,th:first-child,td:first-child {
+    padding:0;
+    border:0;
+    max-width:none
+  }
+
+  .task-list td::before {
+    content:attr(data-label);
+    font-size:.67rem;
+    text-transform:uppercase;
+    letter-spacing:.07em;
+    color:var(--faint);
+    display:block;
+    margin-bottom:5px
+  }
+
+  .task-list .task-id {
+    grid-column:1/-1;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:.78rem;
+    color:var(--mint)
+  }
+
+  .task-list .task-id::before {
+    margin:0
+  }
+
+  .task-list .task-description {
+    grid-column:1/-1;
+    min-width:0;
+    margin-bottom:2px
+  }
+
+  .task-list .task-description::before {
+    display:none
+  }
+
+  .task-description strong {
+    font-size:1rem
+  }
+
+  .task-category {
+    font-size:.78rem;
+    margin-top:4px
+  }
+
+  .task-list .task-actions-cell {
+    grid-column:1/-1;
+    margin-top:5px
+  }
+
+  .task-actions-cell::before {
+    display:none!important
+  }
+
+  .row-actions {
+    flex-direction:row;
+    gap:10px
+  }
+
+  .row-action {
+    flex:1;
+    min-height:44px;
+    border:1px solid var(--border);
+    font-size:.85rem;
+    background:var(--surface-deep)
+  }
+
+  .list-footer {
+    font-size:.71rem;
+    padding:13px 18px
+  }
+
+  .search-result {
+    padding:17px;
+    gap:12px;
+    flex-wrap:wrap
+  }
+
+  .search-result>.button {
+    margin-left:auto
+  }
+
+  .structures-intro {
+    flex-direction:column;
+    gap:17px
+  }
+
+  .structures-intro h1 {
+    font-size:1.65rem;
+    line-height:1.25
+  }
+
+  .structures-intro p {
+    font-size:.9rem
+  }
+
+  .sync-badge {
+    font-size:.8rem
+  }
+
+  .structure-controls {
+    margin-bottom:20px
+  }
+
+  .structure-controls .search-form {
+    width:100%;
+    max-width:100%
+  }
+
+  .structure-controls .search-form input {
+    width:auto
+  }
+
+  .structure-controls>p {
+    font-size:.82rem
+  }
+
+  .structure-card {
+    padding:21px 17px
+  }
+
+  .structure-card>header {
+    align-items:start
+  }
+
+  .structure-card h2 {
+    font-size:1.2rem
+  }
+
+  .complexity-badge {
+    font-size:.69rem
+  }
+
+  .structure-explanation {
+    font-size:.78rem
+  }
+
+  .graph-scroll {
+    margin-top:14px;
+    min-height:190px
+  }
+
+  .graph-caption {
+    font-size:.73rem
+  }
+
+  .operation-card {
+    padding:21px
+  }
+
+  .operation-metrics {
+    grid-template-columns:repeat(2,1fr);
+    gap:23px 14px
+  }
+
+  .operation-metrics>div:nth-child(3) {
+    padding-left:0;
+    border:0
+  }
+
+  .operation-metrics dt {
+    font-size:.72rem
+  }
+
+  .operation-metrics dd {
+    font-size:1.5rem
+  }
+
+  .app-footer {
+    flex-direction:column;
+    gap:5px;
+    line-height:1.7;
+    margin-top:2px;
+    padding:24px 0
+  }
+
+  .empty-state {
+    min-height:280px;
+    padding:28px 22px
+  }
+
+  .status-message,.storage-warning {
+    font-size:.86rem
+  }
+
+  .dialog-actions {
+    flex-wrap:wrap
+  }
+
+  .dialog-actions .button {
+    flex:1
+  }
+
+  .tabs {
+    gap:5px
+  }
+
+  .tab {
+    padding:10px 14px
+  }
+
+  dialog {
+    padding:24px
+  }
+
+  .graph-scroll:focus-visible {
+    outline-offset:0
+  }
+
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    scroll-behavior:auto!important;
+    transition:none!important;
+    animation:none!important
+  }
+
+}
+
+</style>
+  <script>
+(function () {
+'use strict';
+function bootNodo() {
+const __nodoModules = Object.create(null);
+// src/MaxHeap.js
+__nodoModules["src/MaxHeap.js"] = (() => {
+/**
+ * Decide qué tarea debe salir primero. Las fechas ya están normalizadas como
+ * YYYY-MM-DD por TaskManager; por eso su orden alfabético coincide con el día.
+ * No depende de posiciones del arreglo ni modifica las tareas recibidas.
+ */
+function higherPriority(a, b) {
+  if (a.prioridad !== b.prioridad) return a.prioridad > b.prioridad;
+  if (a.vencimiento !== b.vencimiento) return a.vencimiento < b.vencimiento;
+  return a.secuencia < b.secuencia;
+}
+
+/**
+ * Montículo binario máximo: cada padre precede a sus hijos según el comparador.
+ * El arreglo NO está completamente ordenado: solo su raíz es la siguiente.
+ * Guarda las mismas referencias Task que el AVL y conserva su heapIndex.
+ */
+class MaxHeap {
+  constructor() {
+    this.items = [];
+    this.lastOperation = { type: 'none', comparisons: 0, swaps: 0 };
+  }
+
+  get size() {
+    return this.items.length;
+  }
+
+  /** Consulta O(1). No extrae ni cambia las métricas de la última mutación. */
+  peek() {
+    return this.items[0] ?? null;
+  }
+
+  /** Inserta al final y sube mientras preceda al padre: O(log n). */
+  insert(task) {
+    this._beginOperation('insert');
+    task.heapIndex = this.items.length;
+    this.items.push(task);
+    this._siftUp(task.heapIndex);
+  }
+
+  /** Retira la raíz y restaura el montículo: O(log n). */
+  extractMax() {
+    this._beginOperation('extractMax');
+    if (this.items.length === 0) return null;
+    return this._removeAt(0);
+  }
+
+  /**
+   * El coordinador obtiene el índice mediante la tarea encontrada en el AVL.
+   * Así se retira cualquier tarea sin recorrer el arreglo para buscar su ID.
+   */
+  removeAt(index) {
+    this._assertIndex(index);
+    this._beginOperation('removeAt');
+    return this._removeAt(index);
+  }
+
+  /**
+   * Se usa después de editar prioridad o vencimiento en una tarea compartida.
+   * Solo esa tarea puede romper el orden; basta subirla o bajarla: O(log n).
+   */
+  repairAt(index) {
+    this._assertIndex(index);
+    this._beginOperation('repairAt');
+    this._repairAt(index);
+  }
+
+  /** Copia O(n) para dibujar: editar la instantánea no modifica las tareas. */
+  snapshot() {
+    return this.items.map(task => ({ ...task }));
+  }
+
+  _beginOperation(type) {
+    this.lastOperation = { type, comparisons: 0, swaps: 0 };
+  }
+
+  _assertIndex(index) {
+    if (!Number.isInteger(index) || index < 0 || index >= this.items.length) {
+      throw new RangeError('El índice no pertenece al montículo.');
+    }
+  }
+
+  _higher(a, b) {
+    this.lastOperation.comparisons += 1;
+    return higherPriority(a, b);
+  }
+
+  _swap(a, b) {
+    if (a === b) return;
+    [this.items[a], this.items[b]] = [this.items[b], this.items[a]];
+    this.items[a].heapIndex = a;
+    this.items[b].heapIndex = b;
+    this.lastOperation.swaps += 1;
+  }
+
+  _siftUp(index) {
+    while (index > 0) {
+      const parent = Math.floor((index - 1) / 2);
+      if (!this._higher(this.items[index], this.items[parent])) break;
+      this._swap(index, parent);
+      index = parent;
+    }
+    return index;
+  }
+
+  _siftDown(index) {
+    while (true) {
+      const left = 2 * index + 1;
+      const right = left + 1;
+      let best = index;
+
+      if (left < this.items.length && this._higher(this.items[left], this.items[best])) {
+        best = left;
+      }
+      if (right < this.items.length && this._higher(this.items[right], this.items[best])) {
+        best = right;
+      }
+      if (best === index) return index;
+
+      this._swap(index, best);
+      index = best;
+    }
+  }
+
+  _repairAt(index) {
+    // Si pudo subir, ya ocupa una posición válida. Si no, podría necesitar bajar.
+    const finalIndex = this._siftUp(index);
+    if (finalIndex === index) this._siftDown(index);
+  }
+
+  _removeAt(index) {
+    const last = this.items.length - 1;
+    this._swap(index, last);
+    const removed = this.items.pop();
+    removed.heapIndex = -1;
+
+    // Al quitar el último elemento no queda ninguna posición por reparar.
+    if (index < this.items.length) this._repairAt(index);
+    return removed;
+  }
+}
+
+return { higherPriority, MaxHeap };
+})();
+
+// src/AVLTree.js
+__nodoModules["src/AVLTree.js"] = (() => {
+/**
+ * Árbol AVL que indexa las tareas por su ID numérico.
+ *
+ * Cada nodo conserva la referencia recibida: el heap y el AVL pueden compartir
+ * el mismo objeto Task sin duplicar sus datos. TaskManager valida las entradas
+ * y mantiene el ID inmutable durante toda la vida de la tarea.
+ */
+class AVLTree {
+  constructor() {
+    this.root = null;
+    this._size = 0;
+    this._beginOperation('init');
+  }
+
+  get size() {
+    return this._size;
+  }
+
+  /** Inserta una referencia. Un ID duplicado no reemplaza la tarea existente. */
+  insert(task) {
+    this._beginOperation('insert');
+    let inserted = false;
+
+    const insertNode = (node) => {
+      if (node === null) {
+        inserted = true;
+        return { task, left: null, right: null, height: 1 };
+      }
+
+      this._visit(node);
+      if (task.id === node.task.id) return node;
+
+      if (task.id < node.task.id) {
+        node.left = insertNode(node.left);
+      } else {
+        node.right = insertNode(node.right);
+      }
+
+      // Al regresar de la recursión actualizamos alturas y corregimos balance.
+      return this._rebalance(node);
+    };
+
+    this.root = insertNode(this.root);
+    if (inserted) this._size += 1;
+    return inserted;
+  }
+
+  /** Retorna el objeto original o null; no modifica la forma del árbol. */
+  find(id) {
+    this._beginOperation('find');
+    let node = this.root;
+
+    while (node !== null) {
+      this._visit(node);
+      if (id === node.task.id) return node.task;
+      node = id < node.task.id ? node.left : node.right;
+    }
+
+    return null;
+  }
+
+  /**
+   * Elimina por ID y retorna la referencia de la tarea solicitada.
+   * Si hay dos hijos, mueve la referencia del sucesor, nunca cambia task.id.
+   */
+  remove(id) {
+    this._beginOperation('remove');
+    let removedTask = null;
+
+    const removeNode = (node) => {
+      if (node === null) return null;
+
+      this._visit(node);
+      if (id === node.task.id) {
+        // Guardamos el objeto antes de reemplazar la referencia por el sucesor.
+        removedTask = node.task;
+        if (node.left === null) return node.right;
+        if (node.right === null) return node.left;
+
+        const successor = this._detachMin(node.right);
+        node.task = successor.task;
+        node.right = successor.root;
+      } else if (id < node.task.id) {
+        node.left = removeNode(node.left);
+      } else {
+        node.right = removeNode(node.right);
+      }
+
+      // Una eliminación puede exigir correcciones en varios ancestros.
+      return this._rebalance(node);
+    };
+
+    this.root = removeNode(this.root);
+    if (removedTask !== null) this._size -= 1;
+    return removedTask;
+  }
+
+  /** Referencias a las tareas en orden de ID. No reinicia las métricas. */
+  inOrder() {
+    const tasks = [];
+    const visit = (node) => {
+      if (node === null) return;
+      visit(node.left);
+      tasks.push(node.task);
+      visit(node.right);
+    };
+
+    visit(this.root);
+    return tasks;
+  }
+
+  /** Copia plana para dibujar el árbol sin exponer referencias mutables. */
+  snapshot() {
+    const nodes = [];
+    const visit = (node) => {
+      if (node === null) return;
+      nodes.push({
+        id: node.task.id,
+        height: node.height,
+        balance: this._balance(node),
+        leftId: node.left?.task.id ?? null,
+        rightId: node.right?.task.id ?? null,
+      });
+      visit(node.left);
+      visit(node.right);
+    };
+
+    visit(this.root);
+    return { rootId: this.root?.task.id ?? null, nodes };
+  }
+
+  _beginOperation(type) {
+    this.lastOperation = { type, comparisons: 0, rotations: 0, visitedIds: [] };
+  }
+
+  _visit(node, compareId = true) {
+    this.lastOperation.visitedIds.push(node.task.id);
+    // Una comparación significa contrastar la clave buscada con este nodo,
+    // independientemente de cuántos operadores relacionales use JavaScript.
+    if (compareId) this.lastOperation.comparisons += 1;
+  }
+
+  _height(node) {
+    return node === null ? 0 : node.height;
+  }
+
+  _updateHeight(node) {
+    node.height = 1 + Math.max(this._height(node.left), this._height(node.right));
+  }
+
+  _balance(node) {
+    return this._height(node.left) - this._height(node.right);
+  }
+
+  _rotateRight(node) {
+    const pivot = node.left;
+    const middle = pivot.right;
+    pivot.right = node;
+    node.left = middle;
+    // Primero se actualiza el nodo que bajó y después la nueva raíz local.
+    this._updateHeight(node);
+    this._updateHeight(pivot);
+    this.lastOperation.rotations += 1;
+    return pivot;
+  }
+
+  _rotateLeft(node) {
+    const pivot = node.right;
+    const middle = pivot.left;
+    pivot.left = node;
+    node.right = middle;
+    this._updateHeight(node);
+    this._updateHeight(pivot);
+    this.lastOperation.rotations += 1;
+    return pivot;
+  }
+
+  _rebalance(node) {
+    this._updateHeight(node);
+    const balance = this._balance(node);
+
+    if (balance > 1) {
+      // LL requiere un giro; LR requiere primero girar el hijo izquierdo.
+      if (this._balance(node.left) < 0) {
+        node.left = this._rotateLeft(node.left);
+      }
+      return this._rotateRight(node);
+    }
+
+    if (balance < -1) {
+      // RR requiere un giro; RL requiere primero girar el hijo derecho.
+      if (this._balance(node.right) > 0) {
+        node.right = this._rotateRight(node.right);
+      }
+      return this._rotateLeft(node);
+    }
+
+    return node;
+  }
+
+  /** Extrae el mínimo de un subárbol y reequilibra su camino de regreso. */
+  _detachMin(node) {
+    // Seguir el hijo izquierdo visita nodos, pero no compara IDs entre sí.
+    this._visit(node, false);
+    if (node.left === null) {
+      return { root: node.right, task: node.task };
+    }
+
+    const minimum = this._detachMin(node.left);
+    node.left = minimum.root;
+    return { root: this._rebalance(node), task: minimum.task };
+  }
+}
+
+return { AVLTree };
+})();
+
+// src/TaskManager.js
+__nodoModules["src/TaskManager.js"] = (() => {
+
+const { MaxHeap } = __nodoModules["src/MaxHeap.js"];
+
+
+const { AVLTree } = __nodoModules["src/AVLTree.js"];
+
+const PUBLIC_FIELDS = ['descripcion', 'prioridad', 'vencimiento', 'categoria'];
+const MAX_COUNTER = Number.MAX_SAFE_INTEGER + 1;
+
+function failure(code, message) {
+  return { ok: false, error: { code, message } };
+}
+
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isId(value) {
+  return Number.isSafeInteger(value) && value > 0;
+}
+
+/** Fecha civil: evita que UTC cambie el día mostrado por el navegador. */
+function isValidDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  if (year < 1 || month < 1 || month > 12) return false;
+  const leap = year % 400 === 0 || (year % 4 === 0 && year % 100 !== 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day >= 1 && day <= days[month - 1];
+}
+
+function normalizeFields(input) {
+  if (typeof input.descripcion !== 'string' || !input.descripcion.trim()) {
+    return failure('INVALID_INPUT', 'Escribe una descripción para la tarea.');
+  }
+  if (input.descripcion.trim().length > 240) {
+    return failure('INVALID_INPUT', 'La descripción admite hasta 240 caracteres.');
+  }
+  if (![1, 2, 3].includes(input.prioridad)) {
+    return failure('INVALID_INPUT', 'Selecciona una prioridad: baja, media o alta.');
+  }
+  if (!isValidDate(input.vencimiento)) {
+    return failure('INVALID_INPUT', 'Escribe una fecha válida en formato AAAA-MM-DD.');
+  }
+  const category = input.categoria === undefined ? 'General' : input.categoria;
+  if (typeof category !== 'string' || category.trim().length > 60) {
+    return failure('INVALID_INPUT', 'La categoría debe ser un texto de hasta 60 caracteres.');
+  }
+  return {
+    ok: true,
+    value: {
+      descripcion: input.descripcion.trim(),
+      prioridad: input.prioridad,
+      vencimiento: input.vencimiento,
+      categoria: category.trim() || 'General',
+    },
+  };
+}
+
+function viewOf(task) {
+  if (!task) return null;
+  return Object.freeze({ id: task.id, descripcion: task.descripcion, prioridad: task.prioridad,
+    vencimiento: task.vencimiento, categoria: task.categoria });
+}
+
+function emptyMetrics(label) {
+  return { label, heap: { comparisons: 0, swaps: 0 },
+    avl: { comparisons: 0, rotations: 0, visitedIds: [] } };
+}
+
+/** Único punto de mutación de la app: conserva las mismas tareas en heap y AVL. */
+class TaskManager {
+  #heap = new MaxHeap();
+  #avl = new AVLTree();
+  #nextId = 101;
+  #nextSequence = 0;
+  #lastOperation = emptyMetrics('Sin operaciones todavía');
+
+  get size() { return this.#heap.size; }
+
+  #captureHeap() {
+    const m = this.#heap.lastOperation;
+    this.#lastOperation.heap.comparisons += m.comparisons;
+    this.#lastOperation.heap.swaps += m.swaps;
+  }
+
+  #captureAVL() {
+    const m = this.#avl.lastOperation;
+    this.#lastOperation.avl.comparisons += m.comparisons;
+    this.#lastOperation.avl.rotations += m.rotations;
+    this.#lastOperation.avl.visitedIds.push(...m.visitedIds);
+  }
+
+  #makeTask(id, fields, sequence) {
+    const task = { ...fields, heapIndex: -1 };
+    // La clave del AVL no puede cambiar al editar ni al sustituir por un sucesor.
+    Object.defineProperty(task, 'id', { value: id, enumerable: true });
+    Object.defineProperty(task, 'secuencia', { value: sequence, enumerable: true });
+    return task;
+  }
+
+  add(input) {
+    if (!isRecord(input) || Object.keys(input).some(k => !['id', ...PUBLIC_FIELDS].includes(k))) {
+      return failure('INVALID_INPUT', 'Los datos de la tarea no son válidos.');
+    }
+    const normalized = normalizeFields(input);
+    if (!normalized.ok) return normalized;
+    const id = input.id === undefined ? this.#nextId : input.id;
+    if (!isId(id) || !Number.isSafeInteger(this.#nextSequence)) {
+      return failure('INVALID_INPUT', 'El identificador o la secuencia exceden el rango permitido.');
+    }
+    this.#lastOperation = emptyMetrics(`Agregar tarea ${id}`);
+    const existing = this.#avl.find(id);
+    this.#captureAVL();
+    if (existing) return failure('DUPLICATE_ID', `Ya existe una tarea con el ID ${id}.`);
+    const task = this.#makeTask(id, normalized.value, this.#nextSequence);
+    this.#avl.insert(task);
+    this.#captureAVL();
+    this.#heap.insert(task);
+    this.#captureHeap();
+    this.#nextId = Math.max(this.#nextId, id + 1);
+    this.#nextSequence += 1;
+    return { ok: true, value: viewOf(task) };
+  }
+
+  searchById(id) {
+    if (!isId(id)) return failure('INVALID_INPUT', 'El ID debe ser un entero positivo.');
+    this.#lastOperation = emptyMetrics(`Buscar tarea ${id}`);
+    const task = this.#avl.find(id);
+    this.#captureAVL();
+    return task ? { ok: true, value: viewOf(task) }
+      : failure('NOT_FOUND', `No hay una tarea pendiente con el ID ${id}.`);
+  }
+
+  peekNext() { return viewOf(this.#heap.peek()); }
+
+  update(id, patch) {
+    if (!isId(id) || !isRecord(patch) || !Object.keys(patch).length ||
+        Object.keys(patch).some(k => !PUBLIC_FIELDS.includes(k))) {
+      return failure('INVALID_INPUT', 'Solo puedes editar descripción, prioridad, vencimiento y categoría.');
+    }
+    this.#lastOperation = emptyMetrics(`Editar tarea ${id}`);
+    const task = this.#avl.find(id);
+    this.#captureAVL();
+    if (!task) return failure('NOT_FOUND', `No hay una tarea pendiente con el ID ${id}.`);
+    const normalized = normalizeFields({ ...viewOf(task), ...patch });
+    if (!normalized.ok) return normalized;
+    const changesOrder = normalized.value.prioridad !== task.prioridad ||
+      normalized.value.vencimiento !== task.vencimiento;
+    Object.assign(task, normalized.value);
+    // Compartimos el objeto: el AVL ya observa los nuevos campos; su ID no cambió.
+    if (changesOrder) {
+      this.#heap.repairAt(task.heapIndex);
+      this.#captureHeap();
+    }
+    return { ok: true, value: viewOf(task) };
+  }
+
+  completeNext() {
+    this.#lastOperation = emptyMetrics('Completar la siguiente tarea');
+    const task = this.#heap.extractMax();
+    this.#captureHeap();
+    if (!task) return failure('EMPTY_QUEUE', 'No hay tareas pendientes para completar.');
+    this.#avl.remove(task.id);
+    this.#captureAVL();
+    this.#lastOperation.label = `Completar siguiente: tarea ${task.id}`;
+    return { ok: true, value: viewOf(task) };
+  }
+
+  completeById(id) {
+    if (!isId(id)) return failure('INVALID_INPUT', 'El ID debe ser un entero positivo.');
+    this.#lastOperation = emptyMetrics(`Completar tarea ${id}`);
+    const task = this.#avl.find(id);
+    this.#captureAVL();
+    if (!task) return failure('NOT_FOUND', `No hay una tarea pendiente con el ID ${id}.`);
+    this.#heap.removeAt(task.heapIndex);
+    this.#captureHeap();
+    this.#avl.remove(id);
+    this.#captureAVL();
+    return { ok: true, value: viewOf(task) };
+  }
+
+  listById() { return this.#avl.inOrder().map(viewOf); }
+
+  snapshot() {
+    return {
+      size: this.size,
+      heap: this.#heap.snapshot(),
+      avl: this.#avl.snapshot(),
+      lastOperation: { label: this.#lastOperation.label, heap: { ...this.#lastOperation.heap },
+        avl: { ...this.#lastOperation.avl, visitedIds: [...this.#lastOperation.avl.visitedIds] } },
+    };
+  }
+
+  /** Persistimos tareas y desempates, no referencias ni nodos de árboles. O(n). */
+  exportState() {
+    return { schemaVersion: 1, nextId: this.#nextId, nextSequence: this.#nextSequence,
+      tasks: this.#heap.snapshot().map(t => ({ ...viewOf(t), secuencia: t.secuencia })) };
+  }
+
+  /** Reconstrucción validada en una instancia nueva: fallo sin cambios parciales. */
+  static fromState(state) {
+    if (!isRecord(state) || state.schemaVersion !== 1 || !Array.isArray(state.tasks) ||
+        state.tasks.length > 100000) {
+      return failure('INVALID_INPUT', 'Los datos guardados no tienen un formato compatible.');
+    }
+    const manager = new TaskManager();
+    const sequences = new Set();
+    let maxId = 100;
+    let maxSequence = -1;
+    for (const record of state.tasks) {
+      if (!isRecord(record) || !isId(record.id) || !Number.isSafeInteger(record.secuencia) ||
+          record.secuencia < 0 || sequences.has(record.secuencia)) {
+        return failure('INVALID_INPUT', 'Hay identificadores o secuencias inválidos en los datos guardados.');
+      }
+      const normalized = normalizeFields(record);
+      if (!normalized.ok) return normalized;
+      const task = manager.#makeTask(record.id, normalized.value, record.secuencia);
+      if (!manager.#avl.insert(task)) {
+        return failure('DUPLICATE_ID', `El archivo repite el ID ${record.id}.`);
+      }
+      manager.#heap.insert(task);
+      sequences.add(record.secuencia);
+      maxId = Math.max(maxId, record.id);
+      maxSequence = Math.max(maxSequence, record.secuencia);
+    }
+    const validCounter = n => Number.isInteger(n) && n >= 0 && n <= MAX_COUNTER;
+    if (!validCounter(state.nextId) || state.nextId <= maxId ||
+        !validCounter(state.nextSequence) || state.nextSequence <= maxSequence) {
+      return failure('INVALID_INPUT', 'Los contadores guardados no son consistentes.');
+    }
+    manager.#nextId = state.nextId;
+    manager.#nextSequence = state.nextSequence;
+    manager.#lastOperation = emptyMetrics('Tareas recuperadas de este navegador');
+    return { ok: true, value: manager };
+  }
+}
+
+return { TaskManager };
+})();
+
+// src/scenarios.js
+__nodoModules["src/scenarios.js"] = (() => {
+const SCENARIOS = [
+  { id: 'productividad', label: 'Tareas de ejemplo', description: 'Prioridades mixtas, empates y vencimientos.' },
+  { id: 'LL', label: 'Rotación LL', description: 'Insertar 30, 20 y 10 requiere un giro a la derecha.' },
+  { id: 'RR', label: 'Rotación RR', description: 'Insertar 10, 20 y 30 requiere un giro a la izquierda.' },
+  { id: 'LR', label: 'Rotación LR', description: 'Insertar 30, 10 y 20 requiere un giro izquierdo y luego derecho.' },
+  { id: 'RL', label: 'Rotación RL', description: 'Insertar 10, 30 y 20 requiere un giro derecho y luego izquierdo.' },
+];
+
+function futureDate(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function getScenario(name = 'productividad') {
+  if (name === 'productividad') {
+    return [
+      { id: 101, descripcion: 'Preparar sustentación de ADA', prioridad: 3, vencimiento: futureDate(1), categoria: 'Universidad' },
+      { id: 102, descripcion: 'Revisar rotaciones del AVL', prioridad: 3, vencimiento: futureDate(1), categoria: 'Universidad' },
+      { id: 103, descripcion: 'Practicar búsquedas por ID', prioridad: 2, vencimiento: futureDate(2), categoria: 'Universidad' },
+      { id: 104, descripcion: 'Organizar apuntes del semestre', prioridad: 1, vencimiento: futureDate(3), categoria: 'Personal' },
+      { id: 105, descripcion: 'Verificar casos de prueba', prioridad: 3, vencimiento: futureDate(2), categoria: 'Universidad' },
+    ];
+  }
+  const sequences = { LL: [30, 20, 10], RR: [10, 20, 30], LR: [30, 10, 20], RL: [10, 30, 20] };
+  if (!sequences[name]) throw new RangeError('Ejemplo desconocido.');
+  return sequences[name].map(id => ({ id, descripcion: `Tarea ${id} · caso ${name}`,
+    prioridad: 2, vencimiento: futureDate(1), categoria: 'Demostración AVL' }));
+}
+
+return { SCENARIOS, getScenario };
+})();
+
+// src/treeView.js
+__nodoModules["src/treeView.js"] = (() => {
+// Las coordenadas solo organizan el dibujo: los enlaces proceden del estado real.
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const VISUAL_LIMIT = 31;
+const PRIORITY_LABEL = { 1: 'Baja', 2: 'Media', 3: 'Alta' };
+
+function svgElement(name, attributes = {}, text = null) {
+  const element = document.createElementNS(SVG_NS, name);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, String(value));
+  if (text !== null) element.textContent = String(text);
+  return element;
+}
+
+function createSvg(container, width, height, label, description) {
+  const svg = svgElement('svg', { viewBox: `0 0 ${width} ${height}`, width, height, role: 'img', class: 'tree-svg', 'aria-label': label });
+  svg.style.width = '100%';
+  svg.style.minWidth = `${width}px`;
+  svg.append(svgElement('title', {}, label), svgElement('desc', {}, description));
+  container.replaceChildren(svg);
+  container.tabIndex = 0;
+  container.setAttribute('aria-label', `${label}. Área desplazable.`);
+  return svg;
+}
+
+function emptyGraph(container, message) {
+  const paragraph = document.createElement('p');
+  paragraph.className = 'tree-empty';
+  paragraph.textContent = message;
+  container.replaceChildren(paragraph);
+  container.removeAttribute('tabindex');
+  container.removeAttribute('aria-label');
+}
+
+function drawNode(svg, { id, x, y, detail, width, root = false, visited = false, found = false }) {
+  const classes = ['tree-node', root && 'is-root', visited && 'is-visited', found && 'is-found'].filter(Boolean).join(' ');
+  const group = svgElement('g', { class: classes });
+  group.append(svgElement('title', {}, `ID ${id}. ${detail}`));
+  const shape = width <= 58
+    ? svgElement('circle', { cx: x, cy: y, r: 27, class: 'node-shape' })
+    : svgElement('rect', { x: x - width / 2, y: y - 25, width, height: 50, rx: 13, class: 'node-shape' });
+  group.append(shape, svgElement('text', { x, y: y + 1, class: 'node-id' }, id), svgElement('text', { x, y: y + 46, class: 'node-detail' }, detail));
+  svg.append(group);
+}
+
+function drawEdge(svg, parent, child, visited = false) {
+  svg.append(svgElement('line', { x1: parent.x, y1: parent.y, x2: child.x, y2: child.y, class: `graph-edge${visited ? ' is-visited' : ''}` }));
+}
+
+function renderHeap(container, tasks) {
+  const visible = tasks.slice(0, VISUAL_LIMIT);
+  if (!visible.length) {
+    emptyGraph(container, 'El próximo pendiente ocupará la raíz del montículo.');
+    return { displayed: 0, total: 0 };
+  }
+  const nodeWidth = Math.max(54, ...visible.map(task => String(task.id).length * 9 + 16));
+  const levels = Math.floor(Math.log2(visible.length)) + 1;
+  const width = Math.max(500, 2 ** (levels - 1) * (nodeWidth + 28));
+  const height = levels * 112 + 15;
+  const points = visible.map((task, index) => {
+    const level = Math.floor(Math.log2(index + 1));
+    const levelPosition = index - (2 ** level - 1);
+    return { task, x: (levelPosition + 0.5) * width / 2 ** level, y: 45 + level * 112 };
+  });
+  const svg = createSvg(container, width, height, `Montículo máximo, ${tasks.length} tareas`, 'La raíz es la tarea siguiente. Los hijos se obtienen de las posiciones 2i + 1 y 2i + 2 del arreglo.');
+  for (let index = 1; index < points.length; index++) drawEdge(svg, points[Math.floor((index - 1) / 2)], points[index]);
+  points.forEach((point, index) => drawNode(svg, { ...point, id: point.task.id, detail: `${PRIORITY_LABEL[point.task.prioridad]} · i = ${index}`, width: nodeWidth, root: index === 0 }));
+  return { displayed: visible.length, total: tasks.length };
+}
+
+function renderAVL(container, snapshot, options = {}) {
+  if (snapshot.rootId === null || !snapshot.nodes.length) {
+    emptyGraph(container, 'Los identificadores aparecerán aquí al crear tareas.');
+    return { displayed: 0, total: 0 };
+  }
+  const byId = new Map(snapshot.nodes.map(node => [node.id, node]));
+  const selected = new Set();
+  const queue = [snapshot.rootId];
+  // Primeros nodos por niveles: siempre conservamos los antecesores visibles.
+  for (let index = 0; index < queue.length && selected.size < VISUAL_LIMIT; index++) {
+    const id = queue[index];
+    const node = byId.get(id);
+    if (!node || selected.has(id)) continue;
+    selected.add(id);
+    if (node.leftId !== null) queue.push(node.leftId);
+    if (node.rightId !== null) queue.push(node.rightId);
+  }
+  const order = [];
+  const depths = new Map();
+  const explored = new Set();
+  function placeInOrder(id, depth) {
+    if (id === null || !selected.has(id) || explored.has(id)) return;
+    explored.add(id);
+    const node = byId.get(id);
+    depths.set(id, depth);
+    placeInOrder(node.leftId, depth + 1);
+    order.push(id);
+    placeInOrder(node.rightId, depth + 1);
+  }
+  placeInOrder(snapshot.rootId, 0);
+  const nodeWidth = Math.max(54, ...order.map(id => String(id).length * 9 + 16));
+  const width = Math.max(500, order.length * (nodeWidth + 20));
+  const height = (Math.max(...depths.values()) + 1) * 112 + 15;
+  const points = new Map(order.map((id, index) => [id, { x: (index + 0.5) * width / order.length, y: 45 + depths.get(id) * 112 }]));
+  const visited = new Set(options.visitedIds || []);
+  const svg = createSvg(container, width, height, `Árbol AVL, ${snapshot.nodes.length} tareas`, 'Cada nodo muestra su ID, altura y factor de equilibrio. La ruta de la última búsqueda tiene borde turquesa y su resultado, borde ámbar.');
+  for (const id of order) {
+    const node = byId.get(id);
+    for (const childId of [node.leftId, node.rightId]) {
+      if (points.has(childId)) drawEdge(svg, points.get(id), points.get(childId), visited.has(id) && visited.has(childId));
+    }
+  }
+  for (const id of order) {
+    const node = byId.get(id);
+    drawNode(svg, { id, ...points.get(id), detail: `h ${node.height} · FE ${node.balance}`, width: nodeWidth, root: id === snapshot.rootId, visited: visited.has(id), found: id === options.foundId });
+  }
+  return { displayed: order.length, total: snapshot.nodes.length };
+}
+
+function renderHeapArray(container, tasks) {
+  container.replaceChildren();
+  if (!tasks.length) {
+    const empty = document.createElement('p');
+    empty.textContent = 'Arreglo vacío.';
+    container.append(empty);
+    return;
+  }
+  for (const [index, task] of tasks.slice(0, VISUAL_LIMIT).entries()) {
+    const cell = document.createElement('span');
+    cell.className = 'array-cell';
+    const position = document.createElement('span');
+    position.className = 'array-index';
+    position.textContent = `i ${index}`;
+    const value = document.createElement('span');
+    value.className = 'array-value';
+    value.textContent = String(task.id);
+    cell.title = `Posición ${index}, tarea ${task.id}, prioridad ${PRIORITY_LABEL[task.prioridad]}`;
+    cell.append(position, value);
+    container.append(cell);
+  }
+}
+
+return { renderHeap, renderAVL, renderHeapArray };
+})();
+
+// src/app.js
+__nodoModules["src/app.js"] = (() => {
+
+const { TaskManager } = __nodoModules["src/TaskManager.js"];
+
+
+const { getScenario, SCENARIOS } = __nodoModules["src/scenarios.js"];
+
+
+const { renderHeap, renderAVL, renderHeapArray } = __nodoModules["src/treeView.js"];
+
+// La interfaz solo solicita operaciones al coordinador. No muta heap ni AVL.
+const STORAGE_KEY = 'nodo-ada-state-v1';
+const PRIORITIES = { 1: { label: 'Baja', className: 'badge-low' }, 2: { label: 'Media', className: 'badge-medium' }, 3: { label: 'Alta', className: 'badge-high' } };
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const $ = id => document.getElementById(id);
+let manager = new TaskManager();
+let editingId = null;
+let activeView = 'tasks';
+let searchedId = null;
+let searchResult = null;
+let searchRoute = [];
+
+function localDateToday() {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function readableDate(iso, includeYear = false) {
+  const [year, month, day] = iso.split('-').map(Number);
+  return `${day} ${MONTHS[month - 1]}${includeYear ? ` ${year}` : ''}`;
+}
+
+function element(tag, className, content) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (content !== undefined) node.textContent = String(content);
+  return node;
+}
+
+function badge(priority) {
+  const setting = PRIORITIES[priority];
+  return element('span', `badge ${setting.className}`, setting.label);
+}
+
+function notify(message, kind = 'success') {
+  const status = $('status-message');
+  status.textContent = message;
+  status.dataset.kind = kind;
+  status.hidden = false;
+}
+
+function storageWarning(message) {
+  $('storage-warning').textContent = message;
+  $('storage-warning').hidden = false;
+  $('storage-label').textContent = 'Cambios disponibles en esta pestaña; guardado local no disponible.';
+}
+
+function loadSavedState() {
+  try {
+    const serialized = localStorage.getItem(STORAGE_KEY);
+    if (!serialized) return;
+    const restored = TaskManager.fromState(JSON.parse(serialized));
+    if (!restored.ok) {
+      storageWarning('Los datos guardados no tienen un formato válido. Se abrió una lista vacía; puedes volver a cargar un ejemplo.');
+      return;
+    }
+    manager = restored.value;
+  } catch (error) {
+    storageWarning('No se pudieron recuperar las tareas guardadas. Puedes trabajar en esta pestaña normalmente.');
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(manager.exportState()));
+    $('storage-warning').hidden = true;
+    $('storage-label').textContent = 'Tus tareas se guardan en este navegador.';
+  } catch (error) {
+    storageWarning('El navegador no permitió guardar los cambios. Las tareas siguen disponibles mientras mantengas abierta esta pestaña.');
+  }
+}
+
+function resetEditor() {
+  editingId = null;
+  $('task-form').reset();
+  $('task-due').value = localDateToday();
+  $('editor-heading').textContent = 'Nueva tarea';
+  $('editor-note').textContent = 'Dale un lugar a lo que sigue.';
+  $('submit-task').textContent = 'Agregar tarea';
+  $('form-id-note').textContent = 'El ID se asigna automáticamente al guardar.';
+  $('cancel-edit').hidden = true;
+  $('form-error').hidden = true;
+}
+
+function clearSearchState() {
+  searchedId = null;
+  searchResult = null;
+  searchRoute = [];
+  $('search-id').value = '';
+  $('structure-search-id').value = '';
+}
+
+function setView(view, focusTab = false) {
+  activeView = view;
+  for (const tab of document.querySelectorAll('[data-view]')) {
+    const active = tab.dataset.view === view;
+    tab.classList.toggle('is-active', active);
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    if (active && focusTab) tab.focus();
+  }
+  $('tasks-panel').hidden = view !== 'tasks';
+  $('structures-panel').hidden = view !== 'structures';
+  // Cambiar de pestaña conserva la última ruta de búsqueda.
+  if (view === 'structures') renderStructures(manager.snapshot());
+}
+
+function renderNextTask() {
+  const next = manager.peekNext();
+  $('complete-next').disabled = !next;
+  $('next-meta').replaceChildren();
+  if (!next) {
+    $('next-heading').textContent = 'No hay tareas pendientes';
+    $('next-meta').append(element('span', '', 'Agrega tu primera tarea para comenzar.'));
+    return;
+  }
+  $('next-heading').textContent = next.descripcion;
+  $('next-meta').append(badge(next.prioridad), element('span', '', `ID ${next.id}`), element('span', 'meta-divider', '·'), element('span', '', `Vence el ${readableDate(next.vencimiento, true)}`), element('span', 'meta-divider', '·'), element('span', '', next.categoria));
+}
+
+function taskAction(label, action, taskId, className = 'row-action') {
+  const button = element('button', className, label);
+  button.type = 'button';
+  button.dataset.action = action;
+  button.dataset.id = String(taskId);
+  button.setAttribute('aria-label', `${label} tarea ${taskId}`);
+  return button;
+}
+
+function renderTaskList(tasks) {
+  $('task-count').textContent = String(tasks.length);
+  const high = tasks.reduce((count, task) => count + Number(task.prioridad === 3), 0);
+  $('priority-summary').textContent = tasks.length ? `${tasks.length === 1 ? '1 tarea' : `${tasks.length} tareas`} · ${high} de prioridad alta` : 'Todo listo para empezar.';
+  $('empty-state').hidden = tasks.length !== 0;
+  $('table-wrap').hidden = tasks.length === 0;
+  $('clear-all').disabled = tasks.length === 0;
+  const fragment = document.createDocumentFragment();
+  for (const task of tasks) {
+    const row = document.createElement('tr');
+    if (searchResult && task.id === searchResult.id) row.classList.add('is-found');
+    const id = element('td', 'task-id', task.id);
+    id.dataset.label = 'ID';
+    const description = element('td', 'task-description');
+    description.dataset.label = 'Descripción';
+    description.append(element('strong', '', task.descripcion), element('span', 'task-category', task.categoria));
+    const priority = element('td');
+    priority.dataset.label = 'Prioridad';
+    priority.append(badge(task.prioridad));
+    const due = element('td', 'task-due');
+    due.dataset.label = 'Vence';
+    const time = element('time', '', readableDate(task.vencimiento));
+    time.dateTime = task.vencimiento;
+    time.title = readableDate(task.vencimiento, true);
+    due.append(time);
+    const actions = element('td', 'task-actions-cell');
+    actions.dataset.label = 'Acciones';
+    const actionWrap = element('div', 'row-actions');
+    actionWrap.append(taskAction('Editar', 'edit', task.id), taskAction('Completar', 'complete', task.id));
+    actions.append(actionWrap);
+    row.append(id, description, priority, due, actions);
+    fragment.append(row);
+  }
+  $('task-rows').replaceChildren(fragment);
+}
+
+function renderSearchResult() {
+  $('search-result').hidden = searchedId === null;
+  $('structure-search-summary').hidden = searchedId === null;
+  if (searchedId === null) return;
+  const content = $('search-result-content');
+  content.replaceChildren();
+  const title = element('h3', '', searchResult ? `Tarea #${searchedId} encontrada` : `No se encontró el ID ${searchedId}`);
+  title.id = 'search-result-heading';
+  content.append(title);
+  const route = searchRoute.length ? searchRoute.join(' → ') : 'árbol vacío';
+  $('structure-search-summary').textContent = `${searchResult ? `ID ${searchedId} encontrado` : `ID ${searchedId} no encontrado`}. Recorrido del AVL: ${route}.`;
+  if (searchResult) {
+    content.append(element('p', 'search-task-description', searchResult.descripcion));
+    const meta = element('div', 'result-meta');
+    meta.append(badge(searchResult.prioridad), element('span', '', `Vence ${readableDate(searchResult.vencimiento, true)}`), element('span', '', searchResult.categoria));
+    content.append(meta);
+    const actions = element('div', 'result-actions');
+    actions.append(taskAction('Editar', 'edit', searchedId, 'button button-secondary'), taskAction('Completar', 'complete', searchedId, 'button button-secondary'));
+    const graphButton = element('button', 'button button-secondary', 'Ver recorrido');
+    graphButton.type = 'button';
+    graphButton.addEventListener('click', () => setView('structures', true));
+    actions.append(graphButton);
+    content.append(actions);
+  } else {
+    content.append(element('p', '', 'El identificador no está en la lista de pendientes. Comprueba el número o agrega una tarea.'));
+  }
+}
+
+function countLabel(metadata) {
+  if (!metadata.total) return 'Sin nodos pendientes.';
+  return metadata.displayed < metadata.total
+    ? `Se muestran ${metadata.displayed} de ${metadata.total} nodos. Todas las tareas siguen disponibles.`
+    : `${metadata.total} ${metadata.total === 1 ? 'nodo' : 'nodos'} · Estado actual de la estructura.`;
+}
+
+function metric(id, value) {
+  $(id).textContent = Number.isFinite(value) ? String(value) : '—';
+}
+
+function renderStructures(snapshot) {
+  const heapMetadata = renderHeap($('heap-graph'), snapshot.heap);
+  const avlMetadata = renderAVL($('avl-graph'), snapshot.avl, { visitedIds: searchRoute, foundId: searchResult?.id ?? null });
+  renderHeapArray($('heap-array'), snapshot.heap);
+  $('heap-caption').textContent = countLabel(heapMetadata);
+  $('avl-caption').textContent = countLabel(avlMetadata);
+  const ids = manager.listById().map(task => task.id);
+  $('avl-inorder').textContent = ids.length ? `${ids.slice(0, 60).join(', ')}${ids.length > 60 ? ` … (${ids.length} en total)` : ''}` : 'Sin identificadores.';
+  const heapIds = new Set(snapshot.heap.map(task => task.id));
+  const consistent = snapshot.heap.length === snapshot.avl.nodes.length && heapIds.size === snapshot.heap.length && snapshot.avl.nodes.every(node => heapIds.has(node.id));
+  $('sync-summary').dataset.valid = String(consistent);
+  $('sync-summary').textContent = !consistent ? 'Revisar sincronización' : snapshot.size ? `Las mismas ${snapshot.size} ${snapshot.size === 1 ? 'tarea' : 'tareas'}` : 'Sin tareas pendientes';
+  const operation = snapshot.lastOperation;
+  $('operation-heading').textContent = operation?.label || 'Aún no hay operaciones';
+  metric('heap-comparisons', operation?.heap?.comparisons);
+  metric('heap-swaps', operation?.heap?.swaps);
+  metric('avl-visits', Array.isArray(operation?.avl?.visitedIds) ? operation.avl.visitedIds.length : undefined);
+  metric('avl-rotations', operation?.avl?.rotations);
+}
+
+function render() {
+  renderNextTask();
+  renderTaskList(manager.listById());
+  renderSearchResult();
+  if (activeView === 'structures') renderStructures(manager.snapshot());
+}
+
+function startEditing(id) {
+  const result = manager.searchById(id);
+  if (!result.ok) {
+    notify(result.error.message, 'error');
+    return;
+  }
+  const task = result.value;
+  editingId = task.id;
+  $('task-description').value = task.descripcion;
+  $('task-due').value = task.vencimiento;
+  $('task-category').value = task.categoria;
+  document.querySelector(`input[name="prioridad"][value="${task.prioridad}"]`).checked = true;
+  $('editor-heading').textContent = 'Editar tarea';
+  $('editor-note').textContent = `Estás editando la tarea #${task.id}.`;
+  $('submit-task').textContent = 'Guardar cambios';
+  $('form-id-note').textContent = `ID ${task.id} · El identificador se conserva al editar.`;
+  $('cancel-edit').hidden = false;
+  $('form-error').hidden = true;
+  setView('tasks');
+  $('task-description').focus();
+  $('task-form').scrollIntoView({ block: 'nearest', behavior: 'auto' });
+}
+
+function finishTask(id = null) {
+  const result = id === null ? manager.completeNext() : manager.completeById(id);
+  if (!result.ok) {
+    notify(result.error.message, 'error');
+    render();
+    return;
+  }
+  clearSearchState();
+  if (editingId === result.value.id) resetEditor();
+  saveState();
+  render();
+  notify(`Tarea #${result.value.id} completada: ${result.value.descripcion}`);
+}
+
+function runSearch(id) {
+  if (!Number.isSafeInteger(id) || id < 1) {
+    notify('Escribe un ID entero positivo válido.', 'error');
+    return;
+  }
+  const result = manager.searchById(id);
+  searchedId = id;
+  searchResult = result.ok ? result.value : null;
+  searchRoute = [...(manager.snapshot().lastOperation?.avl?.visitedIds || [])];
+  $('search-id').value = String(id);
+  $('structure-search-id').value = String(id);
+  render();
+  notify(result.ok ? `Tarea #${id} encontrada.` : result.error.message, result.ok ? 'success' : 'info');
+}
+
+function confirmAction(title, message, acceptLabel) {
+  const dialog = $('confirmation-dialog');
+  $('confirmation-title').textContent = title;
+  $('confirmation-message').textContent = message;
+  $('confirmation-accept').textContent = acceptLabel;
+  dialog.returnValue = '';
+  return new Promise(resolve => {
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'confirm'), { once: true });
+    dialog.showModal();
+  });
+}
+
+async function loadExample(name = $('scenario-select').value) {
+  const scenario = SCENARIOS.find(item => item.id === name);
+  if (!scenario) return;
+  if (manager.size && !await confirmAction('¿Cargar este ejemplo?', 'El ejemplo reemplazará las tareas pendientes de este navegador. Puedes cancelar para conservar tu lista actual.', 'Reemplazar tareas')) return;
+  const replacement = new TaskManager();
+  for (const input of getScenario(name)) {
+    const result = replacement.add(input);
+    if (!result.ok) {
+      notify(`No se pudo cargar el ejemplo: ${result.error.message}`, 'error');
+      return;
+    }
+  }
+  manager = replacement;
+  clearSearchState();
+  resetEditor();
+  $('scenario-select').value = name;
+  $('scenario-note').textContent = scenario.description;
+  saveState();
+  render();
+  notify(`Ejemplo «${scenario.label}» cargado. ${manager.size} tareas pendientes.`, 'info');
+}
+
+for (const scenario of SCENARIOS) {
+  const option = element('option', '', scenario.label);
+  option.value = scenario.id;
+  $('scenario-select').append(option);
+}
+$('scenario-select').value = 'productividad';
+
+$('task-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const input = { descripcion: $('task-description').value, prioridad: Number(document.querySelector('input[name="prioridad"]:checked').value), vencimiento: $('task-due').value, categoria: $('task-category').value };
+  const wasEditing = editingId !== null;
+  const result = wasEditing ? manager.update(editingId, input) : manager.add(input);
+  if (!result.ok) {
+    $('form-error').textContent = result.error.message;
+    $('form-error').hidden = false;
+    return;
+  }
+  clearSearchState();
+  resetEditor();
+  saveState();
+  render();
+  notify(wasEditing ? `Cambios guardados en la tarea #${result.value.id}.` : `Tarea #${result.value.id} agregada.`);
+  $('task-description').focus();
+});
+
+$('cancel-edit').addEventListener('click', () => { resetEditor(); $('task-description').focus(); });
+$('complete-next').addEventListener('click', () => finishTask());
+$('load-example').addEventListener('click', () => loadExample());
+$('empty-load-example').addEventListener('click', () => loadExample('productividad'));
+$('clear-search').addEventListener('click', () => { clearSearchState(); render(); $('search-id').focus(); });
+
+for (const [form, input] of [['search-form', 'search-id'], ['structure-search-form', 'structure-search-id']]) {
+  $(form).addEventListener('submit', event => { event.preventDefault(); runSearch(Number($(input).value)); });
+}
+
+$('tasks-panel').addEventListener('click', event => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const id = Number(button.dataset.id);
+  if (button.dataset.action === 'edit') startEditing(id);
+  if (button.dataset.action === 'complete') finishTask(id);
+});
+
+for (const tab of document.querySelectorAll('[data-view]')) {
+  tab.addEventListener('click', () => setView(tab.dataset.view));
+  tab.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const view = event.key === 'Home' ? 'tasks' : event.key === 'End' ? 'structures' : activeView === 'tasks' ? 'structures' : 'tasks';
+    setView(view, true);
+  });
+}
+
+document.querySelector('.brand').addEventListener('click', event => { event.preventDefault(); setView('tasks', true); });
+$('clear-all').addEventListener('click', async () => {
+  if (!manager.size || !await confirmAction('¿Vaciar todas las tareas?', 'Se retirarán todas las tareas pendientes de este navegador. Esta acción no se puede deshacer.', 'Vaciar tareas')) return;
+  manager = new TaskManager();
+  clearSearchState();
+  resetEditor();
+  $('scenario-note').textContent = 'Carga un ejemplo o crea tareas para observar las estructuras.';
+  saveState();
+  render();
+  notify('La lista de pendientes quedó vacía.', 'info');
+});
+
+loadSavedState();
+resetEditor();
+render();
+
+return {  };
+})();
+}
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', bootNodo, { once: true });
+} else { bootNodo(); }
+})();
+</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido</a>
+  <div class="app-shell">
+    <header class="app-header">
+      <a class="brand" href="#" aria-label="Nodo, inicio">
+        <span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 10 9 29M20 10l11 19"/><circle cx="20" cy="10" r="3.5"/><circle cx="9" cy="29" r="3.5"/><circle cx="31" cy="29" r="3.5"/></svg></span>
+        <span class="brand-word">nodo<span class="brand-caption">Tus tareas, en orden.</span></span>
+      </a>
+      <nav class="tabs" aria-label="Vistas de la aplicación" role="tablist">
+        <button type="button" id="tasks-tab" class="tab is-active" role="tab" aria-selected="true" aria-controls="tasks-panel" data-view="tasks">Tareas</button>
+        <button type="button" id="structures-tab" class="tab" role="tab" aria-selected="false" aria-controls="structures-panel" tabindex="-1" data-view="structures">Estructuras</button>
+      </nav>
+      <div class="header-actions">
+        <button class="button button-quiet" id="clear-all" type="button" disabled>Vaciar tareas</button>
+      </div>
+    </header>
+
+    <div class="example-toolbar">
+      <div class="example-copy"><span class="eyebrow">TU ESPACIO DE TRABAJO</span><p>Cada tarea encuentra su lugar.</p></div>
+      <div class="example-controls">
+        <label class="visually-hidden" for="scenario-select">Ejemplo para cargar</label>
+        <select id="scenario-select" aria-label="Ejemplo para cargar"></select>
+        <button class="button button-secondary" id="load-example" type="button">Cargar ejemplo</button>
+      </div>
+    </div>
+
+    <div class="status-message" id="status-message" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+    <div class="storage-warning" id="storage-warning" role="status" hidden></div>
+    <noscript><p class="storage-warning">Activa JavaScript en tu navegador para utilizar Nodo.</p></noscript>
+
+    <main id="main-content">
+      <section id="tasks-panel" role="tabpanel" aria-labelledby="tasks-tab" tabindex="0">
+        <div class="workspace-grid">
+          <aside class="card editor-card" aria-labelledby="editor-heading">
+            <div class="card-heading"><span class="section-mark" aria-hidden="true">+</span><div><h1 id="editor-heading">Nueva tarea</h1><p id="editor-note">Dale un lugar a lo que sigue.</p></div></div>
+            <form id="task-form">
+              <div class="field"><label for="task-description">Descripción <span aria-hidden="true">*</span></label><textarea id="task-description" name="descripcion" rows="3" placeholder="¿Qué necesitas hacer?" required maxlength="240"></textarea></div>
+              <fieldset class="priority-field"><legend>Prioridad</legend><div class="priority-options">
+                <label class="priority-choice priority-low"><input type="radio" name="prioridad" value="1"><span>Baja</span></label>
+                <label class="priority-choice priority-medium"><input type="radio" name="prioridad" value="2" checked><span>Media</span></label>
+                <label class="priority-choice priority-high"><input type="radio" name="prioridad" value="3"><span>Alta</span></label>
+              </div></fieldset>
+              <div class="field"><label for="task-due">Vencimiento <span aria-hidden="true">*</span></label><input id="task-due" name="vencimiento" type="date" required></div>
+              <div class="field"><label for="task-category">Categoría</label><input id="task-category" name="categoria" list="categories" maxlength="60" value="Universidad" autocomplete="off"><datalist id="categories"><option value="Universidad"></option><option value="Trabajo"></option><option value="Ciberseguridad"></option><option value="Personal"></option><option value="General"></option></datalist></div>
+              <p id="form-error" class="field-error" role="alert" hidden></p>
+              <button id="submit-task" class="button button-primary button-full" type="submit">Agregar tarea</button>
+              <button id="cancel-edit" class="button button-secondary button-full" type="button" hidden>Cancelar edición</button>
+              <p class="form-footnote" id="form-id-note">El ID se asigna automáticamente al guardar.</p>
+            </form>
+          </aside>
+
+          <div class="tasks-content">
+            <section class="next-card" aria-labelledby="next-heading">
+              <div class="next-copy"><span class="eyebrow">SIGUIENTE TAREA</span><h2 id="next-heading">No hay tareas pendientes</h2><div class="next-meta" id="next-meta"><span>Agrega tu primera tarea para comenzar.</span></div></div>
+              <button class="button button-primary" id="complete-next" type="button" disabled>Completar siguiente</button>
+            </section>
+
+            <div class="list-heading"><div><h2>Pendientes <span id="task-count" class="count-badge">0</span></h2><p id="priority-summary">Todo listo para empezar.</p></div><form id="search-form" class="search-form" role="search"><label class="visually-hidden" for="search-id">Buscar tarea por ID</label><input id="search-id" type="number" min="1" step="1" placeholder="Buscar por ID" required><button class="button button-secondary" type="submit">Buscar</button></form></div>
+
+            <section id="search-result" class="search-result" aria-labelledby="search-result-heading" hidden><div id="search-result-content"></div><button id="clear-search" type="button" class="button button-quiet">Cerrar búsqueda</button></section>
+
+            <section class="card task-list" aria-label="Lista de tareas pendientes">
+              <div class="empty-state" id="empty-state"><svg viewBox="0 0 80 80" class="empty-icon" aria-hidden="true"><rect x="19" y="14" width="42" height="52" rx="9"/><path d="M29 30h22M29 40h16M29 50h11"/><circle cx="58" cy="59" r="12"/><path d="M53 59h10M58 54v10"/></svg><h3>Todavía no hay tareas</h3><p>Crea la primera o carga un ejemplo para explorar.</p><button type="button" class="button button-secondary" id="empty-load-example">Explorar con un ejemplo</button></div>
+              <div id="table-wrap" class="table-wrap" hidden><table><caption class="visually-hidden">Tareas pendientes ordenadas por identificador</caption><thead><tr><th scope="col">ID</th><th scope="col">Descripción</th><th scope="col">Prioridad</th><th scope="col">Vence</th><th scope="col">Acciones</th></tr></thead><tbody id="task-rows"></tbody></table></div>
+              <div class="list-footer"><span>Orden por ID</span><span>Completar retira la tarea de pendientes.</span></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section id="structures-panel" role="tabpanel" aria-labelledby="structures-tab" tabindex="0" hidden>
+        <div class="structures-intro"><div><span class="eyebrow">DETRÁS DE CADA TAREA</span><h1>Las mismas tareas, dos criterios.</h1><p>El montículo decide qué atender; el AVL encuentra una tarea por su ID.</p></div><span id="sync-summary" class="sync-badge">Sin tareas pendientes</span></div>
+        <div class="structure-controls"><p id="scenario-note">Carga un ejemplo o crea tareas para observar las estructuras.</p><form id="structure-search-form" class="search-form" role="search"><label class="visually-hidden" for="structure-search-id">Buscar ID en el árbol AVL</label><input id="structure-search-id" type="number" min="1" step="1" placeholder="Buscar ID en AVL" required><button class="button button-secondary" type="submit">Buscar en AVL</button></form></div>
+        <p id="structure-search-summary" class="route-summary" hidden></p>
+        <div class="structure-grid">
+          <section class="card structure-card" aria-labelledby="heap-heading"><header><div><span class="mini-label">COLA DE PRIORIDAD</span><h2 id="heap-heading">Montículo máximo</h2></div><span class="complexity-badge">Próxima: O(1)</span></header><p class="structure-explanation">Mayor prioridad; luego, vencimiento y orden de llegada.</p><div id="heap-graph" class="graph-scroll"></div><p id="heap-caption" class="graph-caption"></p><div class="array-section"><h3>Arreglo interno</h3><div id="heap-array" class="heap-array" aria-label="Representación del arreglo del montículo"></div><p>El arreglo mantiene la propiedad del heap; no está totalmente ordenado.</p></div></section>
+          <section class="card structure-card" aria-labelledby="avl-heading"><header><div><span class="mini-label">ÍNDICE POR IDENTIFICADOR</span><h2 id="avl-heading">Árbol AVL</h2></div><span class="complexity-badge">Buscar: O(log n)</span></header><p class="structure-explanation">FE = altura izquierda − altura derecha. Altura vacía: 0.</p><div id="avl-graph" class="graph-scroll"></div><p id="avl-caption" class="graph-caption"></p><div class="array-section"><h3>Recorrido inorden</h3><p id="avl-inorder" class="inorder-list">Sin identificadores.</p><p class="graph-legend"><span class="legend-ring" aria-hidden="true"></span>Borde turquesa: ruta de búsqueda. Borde ámbar: tarea encontrada.</p></div></section>
+        </div>
+        <section class="card operation-card" aria-labelledby="operation-heading"><div class="operation-title"><span class="mini-label">ÚLTIMA OPERACIÓN</span><h2 id="operation-heading">Aún no hay operaciones</h2><p>Contadores del núcleo, separados del costo de dibujar la interfaz.</p></div><dl class="operation-metrics"><div><dt>Comparaciones heap</dt><dd id="heap-comparisons">—</dd></div><div><dt>Intercambios heap</dt><dd id="heap-swaps">—</dd></div><div><dt>Visitas al AVL</dt><dd id="avl-visits">—</dd></div><div><dt>Rotaciones AVL</dt><dd id="avl-rotations">—</dd></div></dl></section>
+        <details class="explanation-details"><summary>Cómo interpretar estas vistas</summary><div><p>El heap guarda las tareas en un arreglo. Cada padre tiene prioridad sobre sus hijos según el comparador. La raíz es la siguiente tarea que se completa.</p><p>El AVL ordena las mismas tareas por ID. El factor de equilibrio de cada nodo debe estar entre −1 y 1; las rotaciones mantienen esa condición después de insertar o eliminar.</p><p>Los gráficos leen las estructuras reales. Mostrar todas las tareas tiene costo O(n), aunque buscar un ID en el AVL sea O(log n). Las vistas limitan el dibujo a 31 nodos para mantenerlo legible; las tareas restantes continúan disponibles.</p></div></details>
+      </section>
+    </main>
+    <footer class="app-footer"><span>Nodo · Un pendiente menos, un paso más.</span><span id="storage-label">Tus tareas se guardan en este navegador.</span></footer>
+  </div>
+
+  <dialog id="confirmation-dialog" aria-labelledby="confirmation-title" aria-describedby="confirmation-message"><form method="dialog"><span class="eyebrow">ANTES DE CONTINUAR</span><h2 id="confirmation-title">Confirmar acción</h2><p id="confirmation-message"></p><div class="dialog-actions"><button class="button button-secondary" value="cancel" autofocus>Cancelar</button><button class="button button-primary" id="confirmation-accept" value="confirm">Confirmar</button></div></form></dialog>
+</body>
+</html>

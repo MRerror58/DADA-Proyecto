@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="Nodo organiza tareas por prioridad y muestra el montículo y el árbol AVL que las administran.">
+  <title>Nodo · Tus tareas, en orden</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido</a>
+  <div class="app-shell">
+    <header class="app-header">
+      <a class="brand" href="#" aria-label="Nodo, inicio">
+        <span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 10 9 29M20 10l11 19"/><circle cx="20" cy="10" r="3.5"/><circle cx="9" cy="29" r="3.5"/><circle cx="31" cy="29" r="3.5"/></svg></span>
+        <span class="brand-word">nodo<span class="brand-caption">Tus tareas, en orden.</span></span>
+      </a>
+      <nav class="tabs" aria-label="Vistas de la aplicación" role="tablist">
+        <button type="button" id="tasks-tab" class="tab is-active" role="tab" aria-selected="true" aria-controls="tasks-panel" data-view="tasks">Tareas</button>
+        <button type="button" id="structures-tab" class="tab" role="tab" aria-selected="false" aria-controls="structures-panel" tabindex="-1" data-view="structures">Estructuras</button>
+      </nav>
+      <div class="header-actions">
+        <button class="button button-quiet" id="clear-all" type="button" disabled>Vaciar tareas</button>
+      </div>
+    </header>
+
+    <div class="example-toolbar">
+      <div class="example-copy"><span class="eyebrow">TU ESPACIO DE TRABAJO</span><p>Cada tarea encuentra su lugar.</p></div>
+      <div class="example-controls">
+        <label class="visually-hidden" for="scenario-select">Ejemplo para cargar</label>
+        <select id="scenario-select" aria-label="Ejemplo para cargar"></select>
+        <button class="button button-secondary" id="load-example" type="button">Cargar ejemplo</button>
+      </div>
+    </div>
+
+    <div class="status-message" id="status-message" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+    <div class="storage-warning" id="storage-warning" role="status" hidden></div>
+    <noscript><p class="storage-warning">Activa JavaScript en tu navegador para utilizar Nodo.</p></noscript>
+
+    <main id="main-content">
+      <section id="tasks-panel" role="tabpanel" aria-labelledby="tasks-tab" tabindex="0">
+        <div class="workspace-grid">
+          <aside class="card editor-card" aria-labelledby="editor-heading">
+            <div class="card-heading"><span class="section-mark" aria-hidden="true">+</span><div><h1 id="editor-heading">Nueva tarea</h1><p id="editor-note">Dale un lugar a lo que sigue.</p></div></div>
+            <form id="task-form">
+              <div class="field"><label for="task-description">Descripción <span aria-hidden="true">*</span></label><textarea id="task-description" name="descripcion" rows="3" placeholder="¿Qué necesitas hacer?" required maxlength="240"></textarea></div>
+              <fieldset class="priority-field"><legend>Prioridad</legend><div class="priority-options">
+                <label class="priority-choice priority-low"><input type="radio" name="prioridad" value="1"><span>Baja</span></label>
+                <label class="priority-choice priority-medium"><input type="radio" name="prioridad" value="2" checked><span>Media</span></label>
+                <label class="priority-choice priority-high"><input type="radio" name="prioridad" value="3"><span>Alta</span></label>
+              </div></fieldset>
+              <div class="field"><label for="task-due">Vencimiento <span aria-hidden="true">*</span></label><input id="task-due" name="vencimiento" type="date" required></div>
+              <div class="field"><label for="task-category">Categoría</label><input id="task-category" name="categoria" list="categories" maxlength="60" value="Universidad" autocomplete="off"><datalist id="categories"><option value="Universidad"></option><option value="Trabajo"></option><option value="Ciberseguridad"></option><option value="Personal"></option><option value="General"></option></datalist></div>
+              <p id="form-error" class="field-error" role="alert" hidden></p>
+              <button id="submit-task" class="button button-primary button-full" type="submit">Agregar tarea</button>
+              <button id="cancel-edit" class="button button-secondary button-full" type="button" hidden>Cancelar edición</button>
+              <p class="form-footnote" id="form-id-note">El ID se asigna automáticamente al guardar.</p>
+            </form>
+          </aside>
+
+          <div class="tasks-content">
+            <section class="next-card" aria-labelledby="next-heading">
+              <div class="next-copy"><span class="eyebrow">SIGUIENTE TAREA</span><h2 id="next-heading">No hay tareas pendientes</h2><div class="next-meta" id="next-meta"><span>Agrega tu primera tarea para comenzar.</span></div></div>
+              <button class="button button-primary" id="complete-next" type="button" disabled>Completar siguiente</button>
+            </section>
+
+            <div class="list-heading"><div><h2>Pendientes <span id="task-count" class="count-badge">0</span></h2><p id="priority-summary">Todo listo para empezar.</p></div><form id="search-form" class="search-form" role="search"><label class="visually-hidden" for="search-id">Buscar tarea por ID</label><input id="search-id" type="number" min="1" step="1" placeholder="Buscar por ID" required><button class="button button-secondary" type="submit">Buscar</button></form></div>
+
+            <section id="search-result" class="search-result" aria-labelledby="search-result-heading" hidden><div id="search-result-content"></div><button id="clear-search" type="button" class="button button-quiet">Cerrar búsqueda</button></section>
+
+            <section class="card task-list" aria-label="Lista de tareas pendientes">
+              <div class="empty-state" id="empty-state"><svg viewBox="0 0 80 80" class="empty-icon" aria-hidden="true"><rect x="19" y="14" width="42" height="52" rx="9"/><path d="M29 30h22M29 40h16M29 50h11"/><circle cx="58" cy="59" r="12"/><path d="M53 59h10M58 54v10"/></svg><h3>Todavía no hay tareas</h3><p>Crea la primera o carga un ejemplo para explorar.</p><button type="button" class="button button-secondary" id="empty-load-example">Explorar con un ejemplo</button></div>
+              <div id="table-wrap" class="table-wrap" hidden><table><caption class="visually-hidden">Tareas pendientes ordenadas por identificador</caption><thead><tr><th scope="col">ID</th><th scope="col">Descripción</th><th scope="col">Prioridad</th><th scope="col">Vence</th><th scope="col">Acciones</th></tr></thead><tbody id="task-rows"></tbody></table></div>
+              <div class="list-footer"><span>Orden por ID</span><span>Completar retira la tarea de pendientes.</span></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section id="structures-panel" role="tabpanel" aria-labelledby="structures-tab" tabindex="0" hidden>
+        <div class="structures-intro"><div><span class="eyebrow">DETRÁS DE CADA TAREA</span><h1>Las mismas tareas, dos criterios.</h1><p>El montículo decide qué atender; el AVL encuentra una tarea por su ID.</p></div><span id="sync-summary" class="sync-badge">Sin tareas pendientes</span></div>
+        <div class="structure-controls"><p id="scenario-note">Carga un ejemplo o crea tareas para observar las estructuras.</p><form id="structure-search-form" class="search-form" role="search"><label class="visually-hidden" for="structure-search-id">Buscar ID en el árbol AVL</label><input id="structure-search-id" type="number" min="1" step="1" placeholder="Buscar ID en AVL" required><button class="button button-secondary" type="submit">Buscar en AVL</button></form></div>
+        <p id="structure-search-summary" class="route-summary" hidden></p>
+        <div class="structure-grid">
+          <section class="card structure-card" aria-labelledby="heap-heading"><header><div><span class="mini-label">COLA DE PRIORIDAD</span><h2 id="heap-heading">Montículo máximo</h2></div><span class="complexity-badge">Próxima: O(1)</span></header><p class="structure-explanation">Mayor prioridad; luego, vencimiento y orden de llegada.</p><div id="heap-graph" class="graph-scroll"></div><p id="heap-caption" class="graph-caption"></p><div class="array-section"><h3>Arreglo interno</h3><div id="heap-array" class="heap-array" aria-label="Representación del arreglo del montículo"></div><p>El arreglo mantiene la propiedad del heap; no está totalmente ordenado.</p></div></section>
+          <section class="card structure-card" aria-labelledby="avl-heading"><header><div><span class="mini-label">ÍNDICE POR IDENTIFICADOR</span><h2 id="avl-heading">Árbol AVL</h2></div><span class="complexity-badge">Buscar: O(log n)</span></header><p class="structure-explanation">FE = altura izquierda − altura derecha. Altura vacía: 0.</p><div id="avl-graph" class="graph-scroll"></div><p id="avl-caption" class="graph-caption"></p><div class="array-section"><h3>Recorrido inorden</h3><p id="avl-inorder" class="inorder-list">Sin identificadores.</p><p class="graph-legend"><span class="legend-ring" aria-hidden="true"></span>Borde turquesa: ruta de búsqueda. Borde ámbar: tarea encontrada.</p></div></section>
+        </div>
+        <section class="card operation-card" aria-labelledby="operation-heading"><div class="operation-title"><span class="mini-label">ÚLTIMA OPERACIÓN</span><h2 id="operation-heading">Aún no hay operaciones</h2><p>Contadores del núcleo, separados del costo de dibujar la interfaz.</p></div><dl class="operation-metrics"><div><dt>Comparaciones heap</dt><dd id="heap-comparisons">—</dd></div><div><dt>Intercambios heap</dt><dd id="heap-swaps">—</dd></div><div><dt>Visitas al AVL</dt><dd id="avl-visits">—</dd></div><div><dt>Rotaciones AVL</dt><dd id="avl-rotations">—</dd></div></dl></section>
+        <details class="explanation-details"><summary>Cómo interpretar estas vistas</summary><div><p>El heap guarda las tareas en un arreglo. Cada padre tiene prioridad sobre sus hijos según el comparador. La raíz es la siguiente tarea que se completa.</p><p>El AVL ordena las mismas tareas por ID. El factor de equilibrio de cada nodo debe estar entre −1 y 1; las rotaciones mantienen esa condición después de insertar o eliminar.</p><p>Los gráficos leen las estructuras reales. Mostrar todas las tareas tiene costo O(n), aunque buscar un ID en el AVL sea O(log n). Las vistas limitan el dibujo a 31 nodos para mantenerlo legible; las tareas restantes continúan disponibles.</p></div></details>
+      </section>
+    </main>
+    <footer class="app-footer"><span>Nodo · Un pendiente menos, un paso más.</span><span id="storage-label">Tus tareas se guardan en este navegador.</span></footer>
+  </div>
+
+  <dialog id="confirmation-dialog" aria-labelledby="confirmation-title" aria-describedby="confirmation-message"><form method="dialog"><span class="eyebrow">ANTES DE CONTINUAR</span><h2 id="confirmation-title">Confirmar acción</h2><p id="confirmation-message"></p><div class="dialog-actions"><button class="button button-secondary" value="cancel" autofocus>Cancelar</button><button class="button button-primary" id="confirmation-accept" value="confirm">Confirmar</button></div></form></dialog>
+</body>
+</html>
